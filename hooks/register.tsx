@@ -4,7 +4,7 @@ import type { EngineInterface, Register } from 'claude-code'
 import { makeColors } from './make-colors.js'
 import { themes } from './themes'
 import type { ThemeDefinition } from './themes/types'
-import { framed, offThumb, thumb } from './thumb'
+import { framed, offThumb, pill, thumb } from './thumb'
 
 const CHOICE = 'theme'
 const OFF = 'off'
@@ -143,8 +143,13 @@ export const register: Register = on => {
             <Svg source={framed(theme ? thumb(theme) : offThumb, false)} alt={`${name} theme`} width={42} height={24} />
             <Text bold>{name}</Text>
           </Box>
-          <Button key="themes" onPress={() => update($, isPicking, open => !open)}>
-            {isOpen ? 'Close' : 'Change theme'}
+          <Button
+            key="themes"
+            plain
+            label={isOpen ? 'Close' : 'Change theme'}
+            onPress={() => update($, isPicking, open => !open)}
+          >
+            <Svg {...(isOpen ? pill('Close', 62) : pill('Change theme', 112))} />
           </Button>
         </Box>
         {isOpen && (

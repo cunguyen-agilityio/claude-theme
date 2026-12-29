@@ -44,3 +44,16 @@ export const framed = (picture: string, isCurrent: boolean): string => {
       `<g clip-path="url(#corners)">${picture.replace('<svg ', '<svg width="168" height="96" ')}</g>${ring}`,
   )
 }
+
+/**
+ * A small button's face: white words on clay, the same in every theme. It is a
+ * picture because a Box can't have round corners without space around it.
+ */
+export const pill = (label: string, width: number) => ({
+  source:
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 32"><rect width="${width}" height="32" rx="8" fill="#c6613f"/>` +
+    `<text x="${width / 2}" y="20.5" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#ffffff">${label}</text></svg>`,
+  alt: label,
+  width,
+  height: 32,
+})
