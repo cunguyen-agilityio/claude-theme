@@ -9,6 +9,7 @@ import { framed, offThumb, pill, thumb } from './thumb';
 const CHOICE = 'theme';
 const OFF = 'off';
 const AUTHOR = 'cunguyen-agilityio';
+const CLAY = '#d97757';
 
 // What the bar draws. The choice itself is kept in the store.
 const current = atom(
@@ -140,7 +141,7 @@ export const register: Register = (on) => {
     ) {
       return next(e);
     }
-    const { Box, Button, Svg, Text } = $.ui.resolve(e);
+    const { Box, Button, Link, Svg, Text } = $.ui.resolve(e);
     const shown = await read($, current);
     const isOpen = await read($, isPicking);
     const theme = find(shown);
@@ -214,7 +215,16 @@ export const register: Register = (on) => {
             {card(OFF, 'Off', offThumb, () => turnOff($))}
           </Box>
         )}
-        {isOpen && <Text dimColor>Built by {AUTHOR}</Text>}
+        {isOpen && (
+          <Text>
+            <Text dimColor>Built by </Text>
+            <Link href={`https://github.com/${AUTHOR}`}>
+              <Text bold color={CLAY}>
+                {AUTHOR}
+              </Text>
+            </Link>
+          </Text>
+        )}
       </Box>
     );
   });

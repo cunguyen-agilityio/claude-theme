@@ -142,6 +142,7 @@ test('the bar opens the list, and a click on a picture picks that theme and clos
   expect(await ui.find({ type: 'Text', text: /^Built by / })).toBeUndefined()
   await ui.press({ key: 'themes' })
   expect(await ui.find({ type: 'Text', text: /^Built by / })).toBeDefined()
+  expect(JSON.stringify(await ui.find({ type: 'Link' }))).toMatch(/https:\/\/github\.com\/cunguyen-agilityio/)
   await ui.press({ key: 'themes' })
   expect(await ui.find({ key: 'pick-off' })).toBeUndefined()
   await ui.unmount()
