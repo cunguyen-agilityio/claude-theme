@@ -2,7 +2,8 @@ import type { ThemeColorsDefinition, ThemeDefinition } from '../types'
 import { asciiScene, asciiThumb } from './scenes'
 import type { AsciiScene } from './scenes'
 
-type AsciiTheme = ThemeColorsDefinition & { id: AsciiScene; description: string; alt: string }
+type AsciiTheme = ThemeColorsDefinition &
+  Pick<ThemeDefinition, 'companion'> & { id: AsciiScene; description: string; alt: string }
 
 // The drawings are built when they are first shown, so unused ones cost nothing.
 const theme = ({ alt, ...definition }: AsciiTheme): ThemeDefinition => ({
@@ -25,8 +26,9 @@ export const asciiThemes: readonly ThemeDefinition[] = [
   theme({
     id: 'clay-burst',
     label: 'Clay Burst',
-    description: 'a clay burst of changing characters (dark)',
+    description: 'a clay burst of changing characters, and a little robot (dark)',
     alt: 'A clay-colored burst of changing characters at the top right of a warm black sky',
+    companion: 'robot',
     only: 'dark',
     roles: { accent: '#e08562', danger: '#e5685f', success: '#7fb27a', warning: '#dcae55', pro: '#ab97d6' },
     dark: {

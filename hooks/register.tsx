@@ -51,7 +51,7 @@ const chosen = (choice: unknown) =>
 
 const paint = async (
   $: EngineInterface,
-  { description: _, thumb: __, scene, ...definition }: ThemeDefinition,
+  { description: _, thumb: __, companion: ___, scene, ...definition }: ThemeDefinition,
 ) => {
   painted = { id: definition.id, at: await $.clock.now() };
 
@@ -226,6 +226,38 @@ export const register: Register = (on) => {
     };
 
     return <Svg source={await source()} alt={scene.alt} isInteractive />;
+  });
+
+  // The theme's companion, over the bar and outside its frame. It floats from a
+  // cell with no width, beside the message box, and the app keeps it above the
+  // bar as the list opens and closes.
+  on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
+    const { maxColumns, floatColumns } = e.props;
+    // The message box is in the middle, with this much room on each side.
+    const width = floatColumns - 2 * maxColumns - 4;
+
+    if (
+      e.surface !== 'desktop' ||
+      width < 10 ||
+      find(await read($, current))?.companion !== 'robot'
+    ) {
+      return next(e);
+    }
+    const { Box, Client } = $.ui.resolve(e);
+
+    return (
+      <Box width={0}>
+        <Box
+          position="absolute"
+          anchor="above"
+          right={2}
+          width={width}
+          height={3}
+        >
+          <Client key="robot" module="./robot.tsx" width="100%" height={3} />
+        </Box>
+      </Box>
+    );
   });
 
   // A bar above the prompt: the current theme on the left, and on the right a

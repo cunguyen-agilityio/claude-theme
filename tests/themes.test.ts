@@ -49,7 +49,7 @@ const engine = (on: On, stored: Record<string, unknown> = {}, clock?: unknown) =
 test('every theme has a unique name and paints on Desktop', () => {
   expect(new Set(themes.map(theme => theme.id)).size).toBe(themes.length)
 
-  for (const { description: _, scene: __, thumb: ___, ...definition } of themes) {
+  for (const { description: _, scene: __, thumb: ___, companion: ____, ...definition } of themes) {
     expect(definition.id).toMatch(/^(?!off$)[a-z0-9-]+$/)
     const blocked = checkColors(makeColors(definition).theme).filter(line => line.startsWith("Desktop won't paint"))
     expect(blocked).toEqual([])
@@ -142,6 +142,36 @@ test('the next theme spreads over the old one, then melts away from its own', as
   expect(await drawn('koi-pond')).toEqual(['melt'])
   await $.command.run(typed('off'))
   expect(await drawn('koi-pond')).toEqual([])
+})
+
+test('the robot runs over the bar of its own theme, from end to end', async ($, on) => {
+  engine(on, { theme: 'clay-burst' })
+  await $.session.start(START)
+  const ui = await $.ui.mount({
+    plugin: 'theme-for-claude',
+    component: 'BesidePrompt',
+    surface: 'desktop',
+    props: { maxColumns: 10, floatRows: 14, floatColumns: 120, isWorking: false, view: {} },
+  })
+  await ui.resize({ columns: 96, rows: 3 })
+  const place = async () => {
+    const tree = JSON.stringify(await ui.drawn({ in: 'robot' }))
+
+    return Number(/"left":([\d.]+)/.exec(tree.slice(tree.indexOf('"absolute"')))?.[1])
+  }
+  const places: number[] = []
+
+  for (let second = 0; second < 28; second++) {
+    places.push(await place())
+    await ui.advance(1000)
+  }
+  expect(places[0]).toBe(0)
+  expect(Math.max(...places)).toBe(90.75)
+  expect(places[places.length - 1]).toBeLessThan(10)
+
+  await $.command.run(typed('koi-pond'))
+  expect(await ui.find({ type: 'Client' })).toBeUndefined()
+  await ui.unmount()
 })
 
 test('picks during a change wait for it, and only the last one shows', async ($, on) => {

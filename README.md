@@ -5,7 +5,7 @@ A collection of themes for Claude, switched with one command. Themes show in the
 | Theme                 | Look                                                        |
 | --------------------- | ----------------------------------------------------------- |
 | `dandelion` (default) | A dandelion losing its seeds to the wind (light and dark)   |
-| `clay-burst`          | A clay burst of changing characters (dark)                  |
+| `clay-burst`          | A burst of changing characters and a little robot (dark)    |
 | `cloud-drift`         | White clouds drifting over a blue sky (light)               |
 | `honu-lagoon`         | A turtle, kelp and red flowers in a turquoise lagoon (dark) |
 | `koi-pond`            | Koi swimming between lily pads (dark)                       |
