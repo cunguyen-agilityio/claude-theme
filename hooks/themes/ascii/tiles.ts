@@ -120,17 +120,88 @@ const GLYPHS = [
   'M7.500 8v.1M7.500 14l-1 3',
 ]
 
-const ink = () => {
-  const next = random(11)
+// The characters of a waiting terminal: a cross and stars.
+const STARS = [
+  'M7.5 7v8M3.5 11h8',
+  'M7.5 7v8M3.5 11h8M4.7 8.2l5.6 5.6M10.3 8.2l-5.6 5.6',
+  'M7.5 6.5v9M3.6 8.7l7.8 4.6M11.4 8.7l-7.8 4.6',
+  'M4.5 8l6 6M10.5 8l-6 6',
+]
+
+const COLUMNS = 8
+const ROWS = 6
+
+/** A pattern of characters. `glyph` gives the drawing for a cell, or nothing to leave it empty. */
+const inkPattern = (id: string, glyph: (cell: number) => string | undefined, opacity = 0.5) => {
   let marks = ''
 
-  for (let row = 0; row < 6; row++) {
-    for (let column = 0; column < 8; column++) {
-      marks += `<path transform="translate(${column * CELL_X} ${row * CELL_Y})" d="${GLYPHS[Math.floor(next() * GLYPHS.length)]}"/>`
+  for (let cell = 0; cell < COLUMNS * ROWS; cell++) {
+    const d = glyph(cell)
+
+    if (d !== undefined) {
+      marks += `<path transform="translate(${(cell % COLUMNS) * CELL_X} ${Math.floor(cell / COLUMNS) * CELL_Y})" d="${d}"/>`
     }
   }
 
-  return `<pattern id="ink" patternUnits="userSpaceOnUse" width="${8 * CELL_X}" height="${6 * CELL_Y}"><g fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1.7" stroke-linecap="round">${marks}</g></pattern>`
+  return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${COLUMNS * CELL_X}" height="${ROWS * CELL_Y}"><g fill="none" stroke="#000" stroke-opacity="${opacity}" stroke-width="1.7" stroke-linecap="round">${marks}</g></pattern>`
+}
+
+const ink = () => {
+  const next = random(11)
+
+  return inkPattern('ink', () => GLYPHS[Math.floor(next() * GLYPHS.length)])
+}
+
+/**
+ * Characters that change while the tiles under them stay. The cells are dealt
+ * into groups that take turns, so a few change at a time and never all at once.
+ */
+export const changingInk = (isStill: boolean) => {
+  const groups = 4
+  const faces = isStill ? 1 : 5
+  const seconds = 4
+  const all = [...GLYPHS, ...STARS]
+  const next = random(29)
+  const cells = Array.from({ length: COLUMNS * ROWS }, () => ({
+    group: Math.floor(next() * groups),
+    // Each cell goes through the characters from its own start, so no face repeats the last.
+    start: Math.floor(next() * all.length),
+    stride: [1, 3, 5][Math.floor(next() * 3)] ?? 1,
+  }))
+  const layers = Array.from({ length: groups * faces }, (_, i) => ({
+    id: `ink${i}`,
+    group: i % groups,
+    face: Math.floor(i / groups),
+  }))
+
+  return {
+    defs: layers
+      .map(({ id, group, face }) =>
+        inkPattern(
+          id,
+          at => {
+            const cell = cells[at]
+
+            return cell?.group === group ? all[(cell.start + face * cell.stride) % all.length] : undefined
+          },
+          0.6,
+        ),
+      )
+      .join(''),
+    motion: `.turn{animation:turn ${seconds}s step-end infinite}@keyframes turn{0%{opacity:1}${100 / faces}%{opacity:0}}`,
+    /** Lays the changing characters over a drawing made by `tiles`. */
+    over: (drawn: string) =>
+      drawn.replace(/<path stroke="url\(#ink\)" d="([^"]*)"\/>/, (_, d: string) =>
+        layers
+          .map(({ id, group, face }) => {
+            // Behind by this much, a layer shows when its turn comes.
+            const wait = (face + group / groups) * (seconds / faces)
+
+            return `<path class="turn" opacity="${face === 0 ? 1 : 0}" style="animation-delay:-${Math.round((seconds - wait) * 1000) / 1000}s" stroke="url(#${id})" d="${d}"/>`
+          })
+          .join(''),
+      ),
+  }
 }
 
 // Half a wave, cut into this many straight pieces.
@@ -152,18 +223,20 @@ export type Drawing = {
   sky: readonly string[]
   /** Extra gradients. */
   defs?: string
+  /** Extra styles, for what moves in its own way. The small picture has none. */
+  motion?: string
   body: string
   /** The part the small picture shows: x, y and width. */
   crop: readonly [x: number, y: number, width: number]
 }
 
-export const render = ({ sky, defs = '', body, crop }: Drawing, isThumb: boolean): string => {
+export const render = ({ sky, defs = '', motion = '', body, crop }: Drawing, isThumb: boolean): string => {
   const [x, y, width] = crop
   const viewBox = isThumb ? `${x} ${y} ${width} ${Math.round((width * 4) / 7)}` : `0 0 ${WIDTH} ${HEIGHT}`
   const stops = sky.map((color, i) => `<stop offset="${round(i / (sky.length - 1))}" stop-color="${color}"/>`).join('')
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" preserveAspectRatio="xMidYMid slice">
-<style>.t path{fill:none;stroke-width:21;stroke-dasharray:15 1}${isThumb ? '' : MOTION}</style>
+<style>.t path{fill:none;stroke-width:21;stroke-dasharray:15 1}${isThumb ? '' : MOTION + motion}</style>
 <defs><linearGradient id="sky" x1="0" y1="0" x2=".6" y2="1">${stops}</linearGradient>${defs}${ink()}
 <pattern id="mesh" patternUnits="userSpaceOnUse" width="${CELL_X}" height="${CELL_Y}"><path d="M0 0H${CELL_X}M0 0V${CELL_Y}" stroke="#fff" stroke-opacity=".05"/></pattern></defs>
 <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#sky)"/><rect width="${WIDTH}" height="${HEIGHT}" fill="url(#mesh)"/>

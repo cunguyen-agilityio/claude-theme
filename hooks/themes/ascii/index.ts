@@ -25,8 +25,8 @@ export const asciiThemes: readonly ThemeDefinition[] = [
   theme({
     id: 'clay-burst',
     label: 'Clay Burst',
-    description: 'a glowing clay burst over warm black (dark)',
-    alt: 'A burst of clay-colored character tiles glowing at the top right of a warm black sky',
+    description: 'a clay burst of changing characters (dark)',
+    alt: 'A clay-colored burst of changing characters at the top right of a warm black sky',
     only: 'dark',
     roles: { accent: '#e08562', danger: '#e5685f', success: '#7fb27a', warning: '#dcae55', pro: '#ab97d6' },
     dark: {

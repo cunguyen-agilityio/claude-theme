@@ -1,5 +1,5 @@
 import type { Drawing, Paint } from './tiles'
-import { CELL_X, CELL_Y, HEIGHT, WIDTH, at, crossing, glowing, random, render, ripples, specks, swaying, tiles } from './tiles'
+import { CELL_X, CELL_Y, HEIGHT, WIDTH, at, changingInk, crossing, glowing, random, render, ripples, specks, swaying, tiles } from './tiles'
 
 const range = (count: number) => Array.from({ length: count }, (_, i) => i)
 
@@ -20,7 +20,7 @@ const glow = (id: string, color: string, opacity = 0.5) =>
 
 // Clay Burst
 
-const burst = (): Drawing => {
+const burst = (isThumb: boolean): Drawing => {
   const spokes = 14
   const step = (Math.PI * 2) / spokes
 
@@ -44,9 +44,13 @@ const burst = (): Drawing => {
     return distance > 56 ? undefined : distance < 30 ? '#fbe3d6' : '#f5b89f'
   }
 
+  // The shape stays still, and the characters on it change.
+  const inks = changingInk(isThumb)
+
   return {
     sky: ['#2e211b', '#1b1411', '#231813'],
-    defs: glow('warm', '#d97757', 0.45),
+    defs: glow('warm', '#d97757', 0.45) + inks.defs,
+    motion: inks.motion,
     crop: [1200, 40, 720],
     body:
       specks(3, 60, '#d97757') +
@@ -54,9 +58,7 @@ const burst = (): Drawing => {
         1560,
         330,
         '<circle r="470" fill="url(#warm)"/>' +
-          tiles(440, 440, ray(0)) +
-          glowing(6, 2, tiles(440, 440, ray(1))) +
-          tiles(130, 130, core),
+          inks.over(tiles(440, 440, (x, y) => core(x, y) ?? ray(0)(x, y) ?? ray(1)(x, y))),
       ),
   }
 }
@@ -471,7 +473,7 @@ const DRAWINGS = {
   'paper-boats': boats,
   fireflies,
   moonlit,
-} satisfies Record<string, () => Drawing>
+} satisfies Record<string, (isThumb: boolean) => Drawing>
 
 export type AsciiScene = keyof typeof DRAWINGS
 
@@ -479,7 +481,7 @@ const built = new Map<string, string>()
 
 const once = (id: AsciiScene, isThumb: boolean): string => {
   const key = `${id}/${isThumb}`
-  const svg = built.get(key) ?? render(DRAWINGS[id](), isThumb)
+  const svg = built.get(key) ?? render(DRAWINGS[id](isThumb), isThumb)
   built.set(key, svg)
 
   return svg
