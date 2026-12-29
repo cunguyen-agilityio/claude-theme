@@ -297,8 +297,9 @@ export const register: Register = (on) => {
             <Svg
               source={framed(theme ? thumb(theme) : offThumb)}
               alt={`${name} theme`}
-              width={42}
-              height={24}
+              // As tall as the button.
+              width={56}
+              height={32}
             />
             <Text bold>{name}</Text>
           </Box>
