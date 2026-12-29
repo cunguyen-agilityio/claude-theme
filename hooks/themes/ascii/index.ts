@@ -15,7 +15,8 @@ const theme = ({ alt, ...definition }: AsciiTheme): ThemeDefinition => ({
       return asciiScene(definition.id)
     },
     alt,
-    glass: { blur: 8, opacity: 0.8 },
+    // No blur: the app would have to blur every frame again behind each panel.
+    glass: { blur: 0, opacity: 0.86 },
   },
 })
 
