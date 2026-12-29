@@ -92,7 +92,7 @@ export const leaving = (
 
   return over(
     same,
-    `<style>${ground(next)}.cross,.sway,.glow,.turn{animation-play-state:paused}.wave{opacity:0;animation:wave ${SPREAD}ms cubic-bezier(.45,.2,.7,.85) 1 both}` +
+    `<style>${ground(next)}.cross,.sway,.glow,.turn,.twinkle{animation-play-state:paused}.wave{opacity:0;animation:wave ${SPREAD}ms cubic-bezier(.45,.2,.7,.85) 1 both}` +
       '@keyframes wave{from{opacity:1;transform:scale(.01)}to{opacity:1;transform:scale(1)}}</style>' +
       `<g transform="translate(${x} ${y})"><g class="wave"><circle class="ground" r="${reach}"/>${softEdge(accent)}</g></g>`,
   );

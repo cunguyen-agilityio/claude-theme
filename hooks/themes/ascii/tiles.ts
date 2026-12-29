@@ -102,6 +102,59 @@ export const ripples = (seed: number, count: number, color: string): string => {
   return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="7 9" stroke-opacity=".35"/>`
 }
 
+/**
+ * Dots that fade and grow in, flicker, and go, each in its own time. A dot has
+ * three places and takes them in turn, moving while it can't be seen. Now and
+ * then it sits one out.
+ *
+ * All dots change on the same ticks, so the times below are exact, and they have
+ * a layer of their own: the rest of the scene is not drawn again with them.
+ */
+export const twinkling = (seed: number, count: number, color: string) => {
+  const next = random(seed)
+  const places = 3
+  // Each place takes five beats, and the dot shows for four of them.
+  const beat = 1.2
+  const seconds = places * 5 * beat
+  const ticks = 10
+  const place = () => ({ x: Math.round(next() * WIDTH), y: Math.round(next() * HEIGHT) })
+  const looks = [
+    'opacity:0;scale:.2',
+    'opacity:var(--o);scale:1.5',
+    'opacity:calc(var(--o)*.35);scale:.7',
+    'opacity:var(--o);scale:1.2',
+    'opacity:0;scale:.2',
+  ]
+  const frames = Array.from({ length: places }, (_, at) =>
+    looks
+      .map((look, i) => {
+        const time = (((at * 5 + i) / (places * 5)) * 100).toFixed(6)
+
+        return `${time}%{translate:var(--p${at});${look.replaceAll('--o', `--o${at}`)}}`
+      })
+      .join(''),
+  ).join('')
+
+  return {
+    motion: `.twinkle{animation:twinkle ${seconds}s steps(${beat * ticks}) infinite}.twinkles{will-change:transform}@keyframes twinkle{${frames}to{translate:var(--p0);opacity:0;scale:.2}}`,
+    body: `<g class="twinkles">${Array.from({ length: count }, () => {
+      const start = place()
+      const turns = Array.from({ length: places }, (_, i) => {
+        const { x, y } = i === 0 ? start : place()
+
+        return `--p${i}:${x - start.x}px ${y - start.y}px;--o${i}:${next() < 0.3 ? 0 : 1}`
+      }).join(';')
+      const radius = [1, 1.2, 1.5, 2][Math.floor(next() * 4)] ?? 1
+
+      return at(
+        start.x,
+        start.y,
+        `<circle class="twinkle" r="${radius}" fill="${color}" style="${turns};animation-delay:-${Math.floor(next() * seconds * ticks) / ticks}s"/>`,
+      )
+    }).join('')}</g>`,
+  }
+}
+
 /** Small dots. A few of them twinkle. */
 export const specks = (seed: number, count: number, color: string, bottom = HEIGHT): string => {
   const next = random(seed)

@@ -1,5 +1,5 @@
 import type { Drawing, Paint } from './tiles'
-import { CELL_X, CELL_Y, HEIGHT, WIDTH, at, changingInk, crossing, glowing, random, render, ripples, specks, swaying, tiles } from './tiles'
+import { CELL_X, CELL_Y, HEIGHT, WIDTH, at, changingInk, crossing, glowing, random, render, ripples, specks, swaying, tiles, twinkling } from './tiles'
 
 const range = (count: number) => Array.from({ length: count }, (_, i) => i)
 
@@ -46,14 +46,15 @@ const burst = (isThumb: boolean): Drawing => {
 
   // The shape stays still, and the characters on it change.
   const inks = changingInk(isThumb)
+  const dots = twinkling(3, 40, '#d97757')
 
   return {
     sky: ['#2e211b', '#1b1411', '#231813'],
     defs: glow('warm', '#d97757', 0.45) + inks.defs,
-    motion: inks.motion,
+    motion: inks.motion + dots.motion,
     crop: [1200, 40, 720],
     body:
-      specks(3, 60, '#d97757') +
+      dots.body +
       at(
         1560,
         330,
