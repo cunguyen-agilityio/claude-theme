@@ -10,6 +10,8 @@ const CHOICE = 'theme';
 const OFF = 'off';
 const AUTHOR = 'cunguyen-agilityio';
 const CLAY = '#d97757';
+// Clay at no strength. Desktop draws the word `transparent` in the text's color.
+const UNSEEN = '#d9775700';
 
 // What the bar draws. The choice itself is kept in the store.
 const current = atom(
@@ -165,7 +167,16 @@ export const register: Register = (on) => {
           label={id === shown ? `${label} ✓` : label}
           onPress={pick}
         >
-          <Box flexDirection="column" gap="xs">
+          <Box
+            key={`card-${id}`}
+            flexDirection="column"
+            alignItems="center"
+            gap="xs"
+            // Seen on hover alone. It is always there, so that nothing moves.
+            borderStyle="round"
+            borderColor={UNSEEN}
+            hover={{ borderColor: CLAY }}
+          >
             <Svg
               source={framed(source, id === shown)}
               alt={label}
@@ -173,7 +184,7 @@ export const register: Register = (on) => {
               height={72}
             />
             <Text bold={id === shown} dimColor={id !== shown}>
-              {id === shown ? `${label} ✓` : label}
+              {label}
             </Text>
           </Box>
         </Button>
@@ -189,7 +200,7 @@ export const register: Register = (on) => {
         >
           <Box flexDirection="row" alignItems="center" gap="sm">
             <Svg
-              source={framed(theme ? thumb(theme) : offThumb, false)}
+              source={framed(theme ? thumb(theme) : offThumb)}
               alt={`${name} theme`}
               width={42}
               height={24}
@@ -208,7 +219,7 @@ export const register: Register = (on) => {
           </Button>
         </Box>
         {isOpen && (
-          <Box flexDirection="row" flexWrap="wrap" gap="sm">
+          <Box flexDirection="row" flexWrap="wrap" gap="xs">
             {themes.map((each) =>
               card(each.id, each.label, thumb(each), () => switchTo($, each)),
             )}

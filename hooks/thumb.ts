@@ -31,20 +31,17 @@ export const offThumb = svg(
     '<path d="M72 60L96 36" stroke="#8a8a8a" stroke-width="4"/>',
 );
 
-/**
- * A picture with round corners, and a ring when it is the one in use. They are
- * drawn in the picture itself: a Box with a border would add space around it.
- */
-export const framed = (picture: string, isCurrent: boolean): string => {
-  const ring = isCurrent
-    ? '<rect x="3" y="3" width="162" height="90" rx="13" fill="none" stroke="#d97757" stroke-width="6"/>'
-    : '<rect x="1" y="1" width="166" height="94" rx="15" fill="none" stroke="#808080" stroke-opacity=".45" stroke-width="2"/>';
+// A white check on a clay dot, in the top right corner.
+const CHECK =
+  '<circle cx="146" cy="22" r="13" fill="#d97757" stroke="#ffffff" stroke-width="2.5"/>' +
+  '<path d="M140 22.5L144.5 27L152.5 18" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
 
-  return svg(
+/** A picture with round corners, and a check on it when it is the one in use. */
+export const framed = (picture: string, isCurrent = false): string =>
+  svg(
     `<defs><clipPath id="corners"><rect width="168" height="96" rx="16"/></clipPath></defs>` +
-      `<g clip-path="url(#corners)">${picture.replace('<svg ', '<svg width="168" height="96" ')}</g>${ring}`,
+      `<g clip-path="url(#corners)">${picture.replace('<svg ', '<svg width="168" height="96" ')}</g>${isCurrent ? CHECK : ''}`,
   );
-};
 
 /**
  * A small button's face: white words on clay, the same in every theme. It is a
