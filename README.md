@@ -5,6 +5,14 @@ A collection of themes for Claude, switched with one command. Themes show in the
 | Theme                | Look                                                                              |
 | -------------------- | --------------------------------------------------------------------------------- |
 | `clay-sun` (default) | Clay orange on warm ivory or charcoal, with a slowly turning sun (light and dark) |
+| `clay-burst`         | A glowing clay burst over warm black (dark)                                       |
+| `cloud-drift`        | White clouds drifting over a blue sky (light)                                     |
+| `honu-lagoon`        | A turtle, kelp and red flowers in a turquoise lagoon (dark)                       |
+| `koi-pond`           | Koi swimming between lily pads (dark)                                             |
+| `jellyfish`          | Glowing jellyfish in deep blue water (dark)                                       |
+| `paper-boats`        | Folded paper boats on teal water (dark)                                           |
+| `fireflies`          | Fireflies over dark grass (dark)                                                  |
+| `moonlit`            | A crescent moon over drifting night clouds (dark)                                 |
 
 ## Switch themes
 

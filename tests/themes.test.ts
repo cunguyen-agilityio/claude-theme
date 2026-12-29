@@ -86,6 +86,9 @@ test('every scene draws on desktop and mobile', async ($) => {
     if (scene === undefined) {
       continue
     }
+    // Desktop spells out each self-closing tag, then leaves out a scene over 131,072.
+    const spelledOut = scene.svg.length + (scene.svg.match(/\/>/g)?.length ?? 0) * 10
+    expect(spelledOut).toBeLessThan(125_000)
 
     for (const surface of ['desktop', 'mobile'] as const) {
       const ui = await $.ui.mount({
