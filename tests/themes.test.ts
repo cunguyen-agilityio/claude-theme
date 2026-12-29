@@ -15,11 +15,23 @@ const typed = (args: string) => ({
 })
 
 // Stands for the engine, and records what gets painted.
-const engine = (on: On, stored: Record<string, unknown> = {}) => {
+const engine = (on: On, stored: Record<string, unknown> = {}, clock?: unknown) => {
   const painted: string[] = []
   mock.store(on, stored)
   on('command.register', () => ({ value: { command: 'switch-theme' } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
+  if (clock === undefined) {
+    // Each wait is over at once, so a change of theme is too.
+    let now = 0
+    const wait = (_: unknown, e: { ms: number }) => {
+      now += e.ms
+
+      return { value: undefined }
+    }
+    on('clock.now', () => ({ value: now }))
+    on('clock.sleep', wait)
+    on('clock.after', wait)
+  }
   on('theme.set', (_, e) => {
     painted.push((e.colors as { label: string }).label)
 
@@ -102,6 +114,61 @@ test('every scene draws on desktop and mobile', async ($) => {
       await ui.unmount()
     }
   }
+})
+
+test('the next theme spreads over the old one, then melts away from its own', async ($, on) => {
+  const clock = mock.clock(on)
+  engine(on, { theme: 'moonlit' }, clock)
+  await $.session.start(START)
+  const drawn = async (scene: string) => {
+    const ui = await $.ui.mount({
+      plugin: 'theme-for-claude',
+      component: 'Backdrop',
+      surface: 'desktop',
+      requestId: 'backdrop',
+      props: { scene, plugin: 'theme-for-claude', glass: false },
+    })
+    const svg = JSON.stringify(await ui.find({ type: 'Svg' }))
+    await ui.unmount()
+
+    return ['wave', 'melt'].filter(name => svg.includes(`@keyframes ${name}`))
+  }
+  expect(await drawn('moonlit')).toEqual([])
+  const change = $.command.run(typed('koi-pond'))
+  await clock.advance(100)
+  expect(await drawn('moonlit')).toEqual(['wave'])
+  await clock.advance(2000)
+  await change
+  expect(await drawn('koi-pond')).toEqual(['melt'])
+  await $.command.run(typed('off'))
+  expect(await drawn('koi-pond')).toEqual([])
+})
+
+test('picks during a change wait for it, and only the last one shows', async ($, on) => {
+  const clock = mock.clock(on)
+  const painted = engine(on, {}, clock)
+  await $.session.start(START)
+  painted.length = 0
+  const picks = [$.command.run(typed('koi-pond'))]
+  await clock.advance(200)
+  picks.push($.command.run(typed('moonlit')), $.command.run(typed('jellyfish')))
+  await clock.advance(1000)
+  await Promise.all(picks)
+  expect(painted).toEqual(['Jellyfish'])
+
+  // One more while the new background still opens: it gets its turn after that.
+  await $.command.run(typed('fireflies'))
+  expect(painted).toEqual(['Jellyfish'])
+  await clock.advance(5000)
+  expect(painted).toEqual(['Jellyfish', 'Fireflies'])
+
+  // Turned off halfway: nothing comes back.
+  const half = $.command.run(typed('koi-pond'))
+  await clock.advance(200)
+  await $.command.run(typed('off'))
+  await clock.advance(5000)
+  await half
+  expect(painted).toEqual(['Jellyfish', 'Fireflies', 'cleared'])
 })
 
 test('the bar opens the list, and a click on a picture picks that theme and closes it', async ($, on) => {

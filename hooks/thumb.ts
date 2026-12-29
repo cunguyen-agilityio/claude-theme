@@ -3,12 +3,19 @@ import type { ThemeDefinition } from './themes/types';
 const svg = (inner: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 96" preserveAspectRatio="xMidYMid slice">${inner}</svg>`;
 
+/** The theme's main color, in the mode it is best known in. */
+export const accentOf = (theme: ThemeDefinition): string => {
+  const role =
+    (theme.dark ?? theme.light)?.roles?.accent ?? theme.roles?.accent;
+
+  return (typeof role === 'string' ? role : role?.seed) ?? '#888888';
+};
+
 /** For a theme with no picture of its own: its surfaces, a line of text and its accent. */
 const swatch = (theme: ThemeDefinition) => {
   const mode = theme.dark ?? theme.light;
   const anchors = mode?.gray?.anchors;
-  const role = mode?.roles?.accent ?? theme.roles?.accent;
-  const accent = (typeof role === 'string' ? role : role?.seed) ?? '#888888';
+  const accent = accentOf(theme);
   const page = anchors?.['surface-0'] ?? '#888888';
   const text = anchors?.['text-primary'] ?? '#ffffff';
 

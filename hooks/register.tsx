@@ -5,6 +5,7 @@ import { makeColors } from './make-colors.js';
 import { themes } from './themes';
 import type { ThemeDefinition } from './themes/types';
 import { framed, offThumb, pill, thumb } from './thumb';
+import { arriving, COVERED, leaving, leavingValues, SETTLED } from './wave';
 
 const CHOICE = 'theme';
 const OFF = 'off';
@@ -23,6 +24,24 @@ const isPicking = atom(
   false,
 );
 
+// The change of theme that shows now. Any scene but the one that leaves opens
+// from the color that covered it.
+const STILL = { color: '', leaves: '' };
+const change = atom(
+  { plugin: 'theme-for-claude', key: 'change' } as const,
+  STILL,
+);
+
+// What is on screen, and since when. A reload starts over, and paints again.
+let painted: { id: string; at: number } | undefined;
+
+// The latest pick. A hook that waits reads the atom as it was when it started,
+// so the choice made meanwhile is kept here too.
+let wanted = OFF;
+
+// Until when a change is under way. It ends by itself, should a change fail.
+let busyUntil = 0;
+
 const find = (id: unknown) => themes.find((theme) => theme.id === id);
 
 // The theme to show for a stored choice: a choice since removed, or none yet,
@@ -30,27 +49,78 @@ const find = (id: unknown) => themes.find((theme) => theme.id === id);
 const chosen = (choice: unknown) =>
   choice === OFF ? undefined : (find(choice) ?? themes[0]);
 
-const paint = (
+const paint = async (
   $: EngineInterface,
   { description: _, thumb: __, scene, ...definition }: ThemeDefinition,
-) =>
-  $.theme.set({
+) => {
+  painted = { id: definition.id, at: await $.clock.now() };
+
+  return $.theme.set({
     colors: makeColors(definition).theme,
     ...(scene && { backdrop: { scene: definition.id, glass: scene.glass } }),
   });
+};
 
 const turnOff = async ($: EngineInterface) => {
+  painted = undefined;
+  wanted = OFF;
   await $.store.set(CHOICE, OFF);
   await update($, current, () => OFF);
+  await update($, change, () => STILL);
   await $.theme.clear();
 };
 
-const switchTo = async ($: EngineInterface, theme: ThemeDefinition) => {
-  const result = await paint($, theme);
-  await $.store.set(CHOICE, theme.id);
-  await update($, current, () => theme.id);
+/**
+ * Covers the old background, then shows whichever theme is chosen by then. The
+ * app has much to redraw for each theme, so picks that come during a change
+ * never start one of their own: the last of them gets one when this is done.
+ */
+const run = async (
+  $: EngineInterface,
+  theme: ThemeDefinition,
+  now: number,
+) => {
+  busyUntil = now + COVERED + SETTLED + 2000;
+  const color = theme.id;
+  const old = find(painted?.id);
+
+  if (old?.scene !== undefined) {
+    await update($, change, () => ({ color, leaves: old.id }));
+    await $.clock.sleep(COVERED);
+  }
+  const next = find(wanted);
+
+  if (next === undefined) {
+    busyUntil = 0;
+
+    return undefined;
+  }
+  await update($, change, () => ({ color, leaves: '' }));
+  const result = painted?.id === next.id ? undefined : await paint($, next);
+
+  $.clock.after(SETTLED, async () => {
+    busyUntil = 0;
+    const last = find(wanted);
+
+    if (last !== undefined && last.id !== painted?.id) {
+      await run($, last, await $.clock.now());
+    }
+  });
 
   return result;
+};
+
+/** Resolves to nothing when a change under way will show the theme. */
+const switchTo = async ($: EngineInterface, theme: ThemeDefinition) => {
+  wanted = theme.id;
+  await update($, current, () => theme.id);
+  const now = await $.clock.now();
+  const again = () =>
+    painted?.id === theme.id ? paint($, theme) : run($, theme, now);
+  const showing = now < busyUntil ? undefined : again();
+  await $.store.set(CHOICE, theme.id);
+
+  return showing;
 };
 
 const list = (current: string) =>
@@ -77,6 +147,9 @@ export const register: Register = (on) => {
     const theme = chosen(await $.store.get(CHOICE));
 
     await update($, current, () => theme?.id ?? OFF);
+    await update($, change, () => STILL);
+
+    wanted = theme?.id ?? OFF;
 
     if (theme !== undefined) {
       await paint($, theme);
@@ -107,30 +180,52 @@ export const register: Register = (on) => {
     const result = await switchTo($, theme);
 
     return {
-      text: result.isDrawn
-        ? `Switched to ${theme.label}.`
-        : `Saved ${theme.label}, but it can't be shown here: ${result.reason}`,
+      text:
+        result === undefined || result.isDrawn
+          ? `Switched to ${theme.label}.`
+          : `Saved ${theme.label}, but it can't be shown here: ${result.reason}`,
     };
   });
 
-  on('ui.render', { component: 'Backdrop' }, ($, e, next) => {
-    const scene = find(e.props.scene)?.scene;
+  on('ui.render', { component: 'Backdrop' }, async ($, e, next) => {
+    const theme = find(e.props.scene);
+    const scene = theme?.scene;
 
     if (
+      theme === undefined ||
       scene === undefined ||
       (e.surface !== 'desktop' && e.surface !== 'mobile')
     ) {
       return next(e);
     }
     const { Shader, Svg } = $.ui.resolve(e);
-    const drawing = <Svg source={scene.svg} alt={scene.alt} isInteractive />;
+    const { color, leaves } = await read($, change);
+    const cover = find(color);
+    const following = theme.id === leaves ? cover : undefined;
 
     // The engine reads the file's name here, so it can't come from the theme.
-    return scene.shader === 'dandelion-wind' ? (
-      <Shader module="./themes/dandelion-wind.ts">{drawing}</Shader>
-    ) : (
-      drawing
-    );
+    // This shader draws the circle itself, over a picture that stays the same.
+    if (scene.shader === 'dandelion-wind') {
+      return (
+        <Shader
+          module="./themes/dandelion-wind.ts"
+          values={leavingValues(following)}
+        >
+          <Svg source={scene.svg} alt={scene.alt} isInteractive />
+        </Shader>
+      );
+    }
+    const source = async () => {
+      if (following !== undefined) {
+        const age = painted ? (await $.clock.now()) - painted.at : 0;
+
+        return leaving(scene.svg, following, age / 1000);
+      }
+
+      return cover === undefined ? scene.svg : arriving(scene.svg, cover);
+    };
+
+    return <Svg source={await source()} alt={scene.alt} isInteractive />;
   });
 
   // A bar above the prompt: the current theme on the left, and on the right a

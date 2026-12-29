@@ -1,7 +1,10 @@
+import type { Buffer } from 'claude-code/shader'
 import {
   box,
+  buffer,
   clamp,
   cos,
+  dt,
   floor,
   fract,
   max,
@@ -15,7 +18,9 @@ import {
   size,
   smoothstep,
   sqrt,
+  step,
   time,
+  values,
   vec2,
   vec4,
 } from 'claude-code/shader'
@@ -48,6 +53,36 @@ const gust = (x: number, y: number) => {
 /** 1 on a stem, 0 where only grass grows. */
 const near = (x: number, stem: number) => 1 - smoothstep(12, 85, max(x - stem, stem - x))
 
+/** `leaves` is 1 once the next theme is on its way, in these colors. */
+const next = values({
+  leaves: [0, 1],
+  r: [0, 1],
+  g: [0, 1],
+  b: [0, 1],
+  edgeR: [0, 1],
+  edgeG: [0, 1],
+  edgeB: [0, 1],
+})
+const SPREAD = 0.65
+
+/** How long the next theme has been on its way, in seconds. */
+const spread: Buffer = buffer({ size: [1, 1], float: 32 }, () =>
+  vec4(next.leaves > 0.5 ? spread.at(vec2(0, 0)).r + dt : 0, 0, 0, 1),
+)
+
+/** How far a place is inside the circle that covers the scene, in points. */
+const inside = (pointX: number, pointY: number) => {
+  const played = clamp(spread.at(vec2(0, 0)).r / SPREAD, 0, 1)
+  const fromX = pointX - size.x / 2
+  const fromY = pointY - size.y * 0.15
+  const corner = sqrt(size.x * size.x * 0.25 + size.y * size.y * 0.7225) * 1.3
+
+  return corner * played * (0.45 + 0.55 * played) - sqrt(fromX * fromX + fromY * fromY)
+}
+
+/** From 0 to 1 at the start, so the wind rises from the still picture. */
+const rising = () => smoothstep(0, 1.6, time)
+
 const bent = picture(p => {
   const s = zoom()
   const x = (p.point.x - size.x / 2) / s + 800
@@ -72,11 +107,22 @@ const bent = picture(p => {
   const quiver = sin(time * 2.3 + x * 0.045 + y * 0.03) * 1.3 * head
   const lift = sin(time * 1.9 + x * 0.035 - y * 0.04) * 0.9 * head
 
-  const u = (x - shift - quiver - 800) * s / size.x + 0.5
-  const v = 0.5 - (y - lift - 500) * s / size.y
+  const u = ((x - (shift + quiver) * rising() - 800) * s) / size.x + 0.5
+  const v = 0.5 - ((y - lift * rising() - 500) * s) / size.y
   const color = scene.sample(vec2(u, v))
 
-  return vec4(color.r, color.g, color.b, 1)
+  // The next theme's circle: its accent at the edge, its ground color inside.
+  const depth = inside(p.point.x, p.point.y)
+  const edge = min(size.x, size.y) * 0.13
+  const covered = smoothstep(-edge * 0.6, 0, depth) * step(0.0001, spread.at(vec2(0, 0)).r)
+  const deep = smoothstep(0, edge, depth)
+
+  return vec4(
+    mix(color.r, mix(next.edgeR, next.r, deep), covered),
+    mix(color.g, mix(next.edgeG, next.g, deep), covered),
+    mix(color.b, mix(next.edgeB, next.b, deep), covered),
+    1,
+  )
 })
 
 const SEEDS = 24
@@ -94,9 +140,9 @@ const loose = shapes(
   { count: STROKES * STEPS * 6, instances: SEEDS, cover: 0.5 },
   (vertex, instance) => {
     const seed = instance + 1
-    const now = fract(time / LOOP + 0.985 - fract(instance * 0.618034)) * LOOP
-    const isFlying = now < FLIGHT
-    const p = isFlying ? now / FLIGHT : 0
+    const clock = fract(time / LOOP + 0.985 - fract(instance * 0.618034)) * LOOP
+    const isFlying = clock < FLIGHT
+    const p = isFlying ? clock / FLIGHT : 0
 
     // At rest: standing on the flower, all around it but for the stem.
     const angle = ((instance + 0.5) / SEEDS - 0.5) * 5.3 + (chance(seed, 1) - 0.5) * 0.16
@@ -115,7 +161,7 @@ const loose = shapes(
     const scale = 0.88 + chance(seed, 7) * 0.26
 
     // It fades far away, then grows back on the flower.
-    const seen = isFlying ? 1 - smoothstep(0.86, 1, p) : smoothstep(FLIGHT + 6, FLIGHT + 12, now)
+    const seen = isFlying ? 1 - smoothstep(0.86, 1, p) : smoothstep(FLIGHT + 6, FLIGHT + 12, clock)
 
     // Which stroke of the seed this is, and how far along it.
     const stroke = floor(vertex / (STEPS * 6))
@@ -180,7 +226,7 @@ const loose = shapes(
   },
   spot => {
     const off = max(spot.a.x, -spot.a.x)
-    const alpha = clamp(spot.a.y + 0.5 - off, 0, 1) * min(1, spot.a.y * 2 + 0.35) * spot.a.z
+    const alpha = clamp(spot.a.y + 0.5 - off, 0, 1) * min(1, spot.a.y * 2 + 0.35) * spot.a.z * smoothstep(0, 0.8, time) * (1 - smoothstep(-20, 0, inside(spot.point.x, spot.point.y)))
     // The top of the sky tells day from night.
     const sky = scene.sample(vec2(0.5, 0.98))
     const night = 1 - smoothstep(0.35, 0.65, sky.g)
@@ -189,4 +235,4 @@ const loose = shapes(
   },
 )
 
-export default shader({ fps: 60, passes: [bent, loose] })
+export default shader({ fps: 60, passes: [spread, bent, loose] })
