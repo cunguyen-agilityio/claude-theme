@@ -1,0 +1,12 @@
+{
+  "name": "claude-theme",
+  "owner": {
+    "name": "claude-theme"
+  },
+  "plugins": [
+    {
+      "name": "theme-for-claude",
+      "source": "./"
+    }
+  ]
+}
