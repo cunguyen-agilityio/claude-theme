@@ -8,6 +8,7 @@ import { framed, offThumb, thumb } from './thumb'
 
 const CHOICE = 'theme'
 const OFF = 'off'
+const AUTHOR = 'cunguyen-agilityio'
 
 // What the bar draws. The choice itself is kept in the store.
 const current = atom({ plugin: 'theme-for-claude', key: 'current' } as const, OFF)
@@ -150,6 +151,7 @@ export const register: Register = on => {
             {card(OFF, 'Off', offThumb, () => turnOff($))}
           </Box>
         )}
+        {isOpen && <Text dimColor>Built by {AUTHOR}</Text>}
       </Box>
     )
   })
