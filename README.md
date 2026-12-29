@@ -8,6 +8,8 @@ A collection of themes for Claude, switched with one command. Themes show in the
 
 ## Switch themes
 
+Click **Change theme** above the message box to open the list, then click a picture. Or use the command:
+
 ```
 /switch-theme              list the themes and show the current one
 /switch-theme <name>       switch to a theme
@@ -77,3 +79,5 @@ While this repository is private, you need read access to it and a machine alrea
 `only: 'dark'` or `only: 'light'` makes a theme for one mode. For a theme that follows the app's mode, leave `only` out and give both `dark` and `light`. Leave `hooks/make-colors.js` as it is: it is a generated file.
 
 For a moving background, give the theme a `scene` with an `svg`, an `alt` text and an optional `glass`. `clay-sun-scene.ts` is an example.
+
+The list shows a swatch of the theme's colors. To show a picture instead, give the theme a `thumb`: a small still SVG, 168 by 96.

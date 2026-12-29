@@ -37,7 +37,7 @@ const engine = (on: On, stored: Record<string, unknown> = {}) => {
 test('every theme has a unique name and paints on Desktop', () => {
   expect(new Set(themes.map(theme => theme.id)).size).toBe(themes.length)
 
-  for (const { description: _, scene: __, ...definition } of themes) {
+  for (const { description: _, scene: __, thumb: ___, ...definition } of themes) {
     expect(definition.id).toMatch(/^(?!off$)[a-z0-9-]+$/)
     const blocked = checkColors(makeColors(definition).theme).filter(line => line.startsWith("Desktop won't paint"))
     expect(blocked).toEqual([])
@@ -99,4 +99,45 @@ test('every scene draws on desktop and mobile', async ($) => {
       await ui.unmount()
     }
   }
+})
+
+test('the bar opens the list, and a click on a picture picks that theme and closes it', async ($, on) => {
+  const painted = engine(on)
+  await $.session.start(START)
+  painted.length = 0
+  const ui = await $.ui.mount({
+    plugin: 'theme-for-claude',
+    component: 'AbovePrompt',
+    surface: 'desktop',
+    props: {
+      hasSurvey: false,
+      isCollapsed: false,
+      isWorking: false,
+      maxRows: 20,
+      bodyColumns: 80,
+      scroll: { offset: 0, bodyRows: 20 },
+      view: {},
+    },
+  })
+  const last = themes[themes.length - 1]
+
+  if (last === undefined) {
+    expect(await ui.find({ key: 'themes' })).toBeUndefined()
+
+    return
+  }
+  const pick = async (id: string) => {
+    expect(await ui.find({ key: `pick-${id}` })).toBeUndefined()
+    await ui.press({ key: 'themes' })
+    await ui.press({ key: `pick-${id}` })
+    expect(await ui.find({ key: `pick-${id}` })).toBeUndefined()
+  }
+  await pick(last.id)
+  await pick('off')
+  await pick(last.id)
+  expect(painted).toEqual([last.label, 'cleared', last.label])
+  await ui.press({ key: 'themes' })
+  await ui.press({ key: 'themes' })
+  expect(await ui.find({ key: 'pick-off' })).toBeUndefined()
+  await ui.unmount()
 })

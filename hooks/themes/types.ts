@@ -9,6 +9,8 @@ export type ThemeDefinition = ThemeColorsDefinition & {
   id: string
   /** Shown in the list. */
   description: string
+  /** A small still picture for the list of themes, as an SVG. Without one, its colors are shown. */
+  thumb?: string
   /** A moving background, drawn as an SVG with CSS animation. */
   scene?: {
     svg: string

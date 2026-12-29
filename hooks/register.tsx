@@ -1,11 +1,17 @@
+import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import { makeColors } from './make-colors.js'
 import { themes } from './themes'
 import type { ThemeDefinition } from './themes/types'
+import { framed, offThumb, thumb } from './thumb'
 
 const CHOICE = 'theme'
 const OFF = 'off'
+
+// What the bar draws. The choice itself is kept in the store.
+const current = atom({ plugin: 'theme-for-claude', key: 'current' } as const, OFF)
+const isPicking = atom({ plugin: 'theme-for-claude', key: 'isPicking' } as const, false)
 
 const find = (id: unknown) => themes.find(theme => theme.id === id)
 
@@ -13,11 +19,25 @@ const find = (id: unknown) => themes.find(theme => theme.id === id)
 // falls back to the first theme. Undefined means the app's own look.
 const chosen = (choice: unknown) => (choice === OFF ? undefined : (find(choice) ?? themes[0]))
 
-const paint = ($: EngineInterface, { description: _, scene, ...definition }: ThemeDefinition) =>
+const paint = ($: EngineInterface, { description: _, thumb: __, scene, ...definition }: ThemeDefinition) =>
   $.theme.set({
     colors: makeColors(definition).theme,
     ...(scene && { backdrop: { scene: definition.id, glass: scene.glass } }),
   })
+
+const turnOff = async ($: EngineInterface) => {
+  await $.store.set(CHOICE, OFF)
+  await update($, current, () => OFF)
+  await $.theme.clear()
+}
+
+const switchTo = async ($: EngineInterface, theme: ThemeDefinition) => {
+  const result = await paint($, theme)
+  await $.store.set(CHOICE, theme.id)
+  await update($, current, () => theme.id)
+
+  return result
+}
 
 const list = (current: string) =>
   [
@@ -37,6 +57,8 @@ export const register: Register = on => {
     })
     const theme = chosen(await $.store.get(CHOICE))
 
+    await update($, current, () => theme?.id ?? OFF)
+
     if (theme !== undefined) {
       await paint($, theme)
     }
@@ -52,8 +74,7 @@ export const register: Register = on => {
     }
 
     if (name === OFF) {
-      await $.store.set(CHOICE, OFF)
-      await $.theme.clear()
+      await turnOff($)
 
       return { text: "Theme off. Back to the app's own look." }
     }
@@ -62,8 +83,7 @@ export const register: Register = on => {
     if (theme === undefined) {
       return { text: `No theme named "${name}". Available: ${[...themes.map(one => one.id), OFF].join(', ')}` }
     }
-    const result = await paint($, theme)
-    await $.store.set(CHOICE, theme.id)
+    const result = await switchTo($, theme)
 
     return {
       text: result.isDrawn
@@ -81,5 +101,56 @@ export const register: Register = on => {
     const { Svg } = $.ui.resolve(e)
 
     return <Svg source={scene.svg} alt={scene.alt} isInteractive />
+  })
+
+  // A bar above the prompt: the current theme on the left, and on the right a
+  // button that opens the list. A click on a theme there switches and closes it.
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    if ((e.surface !== 'desktop' && e.surface !== 'mobile') || e.props.hasSurvey || themes.length === 0) {
+      return next(e)
+    }
+    const { Box, Button, Svg, Text } = $.ui.resolve(e)
+    const shown = await read($, current)
+    const isOpen = await read($, isPicking)
+    const theme = find(shown)
+    const name = theme?.label ?? 'Off'
+
+    const card = (id: string, label: string, source: string, run: () => Promise<unknown>) => {
+      const pick = async () => {
+        await update($, isPicking, () => false)
+        await run()
+      }
+
+      return (
+        <Button key={`pick-${id}`} plain label={id === shown ? `${label} ✓` : label} onPress={pick}>
+          <Box flexDirection="column" gap="xs">
+            <Svg source={framed(source, id === shown)} alt={label} width={126} height={72} />
+            <Text bold={id === shown} dimColor={id !== shown}>
+              {id === shown ? `${label} ✓` : label}
+            </Text>
+          </Box>
+        </Button>
+      )
+    }
+
+    return (
+      <Box flexDirection="column" gap="md">
+        <Box flexDirection="row" justifyContent="space-between" alignItems="center">
+          <Box flexDirection="row" alignItems="center" gap="sm">
+            <Svg source={framed(theme ? thumb(theme) : offThumb, false)} alt={`${name} theme`} width={42} height={24} />
+            <Text bold>{name}</Text>
+          </Box>
+          <Button key="themes" onPress={() => update($, isPicking, open => !open)}>
+            {isOpen ? 'Close' : 'Change theme'}
+          </Button>
+        </Box>
+        {isOpen && (
+          <Box flexDirection="row" flexWrap="wrap" gap="sm">
+            {themes.map(each => card(each.id, each.label, thumb(each), () => switchTo($, each)))}
+            {card(OFF, 'Off', offThumb, () => turnOff($))}
+          </Box>
+        )}
+      </Box>
+    )
   })
 }

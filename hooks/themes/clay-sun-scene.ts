@@ -83,3 +83,16 @@ ${seeds()}
 <g class="sway"><path class="far" d="M-100 850C150 760 380 800 640 850S1160 900 1400 820S1650 790 1750 810V1000H-100Z"/></g>
 <g class="sway slow"><path class="near" d="M-100 930C120 880 360 900 620 930S1080 900 1320 915S1600 950 1750 910V1000H-100Z"/></g>
 </svg>`
+
+// The same sun, small and still: fewer, thicker stems, so it reads at a glance.
+export const claySunThumb = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 96" preserveAspectRatio="xMidYMid slice">
+<style>
+.sky{fill:#f7e8d9}.stems{fill:none;stroke:#c96442;stroke-width:1.1;stroke-linecap:round}
+.tip,.core{fill:#d97757;stroke:none}.far{fill:#ecc9b2}.near{fill:#e2b193}
+@media (prefers-color-scheme:dark){.sky{fill:#2a201b}.stems{stroke:#e39476}.tip{fill:#f0b196}.far{fill:#3d2a21}.near{fill:#2f211a}}
+</style>
+<rect class="sky" width="168" height="96"/>
+<path class="far" d="M0 82C30 72 60 80 90 83S140 82 168 76V96H0Z"/>
+<g class="stems" transform="translate(120 38)">${ring(20, 7, [30, 22], 1)}<circle class="core" r="5"/></g>
+<path class="near" d="M0 90C40 84 80 92 120 89S160 88 168 86V96H0Z"/>
+</svg>`

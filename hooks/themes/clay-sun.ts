@@ -1,4 +1,4 @@
-import { claySunScene } from './clay-sun-scene'
+import { claySunScene, claySunThumb } from './clay-sun-scene'
 import type { ThemeDefinition } from './types'
 
 // Clay orange on warm ivory by day and warm charcoal by night.
@@ -32,6 +32,7 @@ export const claySun: ThemeDefinition = {
       },
     },
   },
+  thumb: claySunThumb,
   scene: {
     svg: claySunScene,
     alt: 'A dandelion-like sun turning slowly over soft hills, its seeds drifting away',
