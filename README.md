@@ -2,17 +2,17 @@
 
 A collection of themes for Claude, switched with one command. Themes show in the desktop and mobile apps. The terminal and permission prompts keep the app's own colors.
 
-| Theme                | Look                                                                              |
-| -------------------- | --------------------------------------------------------------------------------- |
-| `clay-sun` (default) | Clay orange on warm ivory or charcoal, with a slowly turning sun (light and dark) |
-| `clay-burst`         | A glowing clay burst over warm black (dark)                                       |
-| `cloud-drift`        | White clouds drifting over a blue sky (light)                                     |
-| `honu-lagoon`        | A turtle, kelp and red flowers in a turquoise lagoon (dark)                       |
-| `koi-pond`           | Koi swimming between lily pads (dark)                                             |
-| `jellyfish`          | Glowing jellyfish in deep blue water (dark)                                       |
-| `paper-boats`        | Folded paper boats on teal water (dark)                                           |
-| `fireflies`          | Fireflies over dark grass (dark)                                                  |
-| `moonlit`            | A crescent moon over drifting night clouds (dark)                                 |
+| Theme                 | Look                                                        |
+| --------------------- | ----------------------------------------------------------- |
+| `dandelion` (default) | A dandelion losing its seeds to the wind (light and dark)   |
+| `clay-burst`          | A glowing clay burst over warm black (dark)                 |
+| `cloud-drift`         | White clouds drifting over a blue sky (light)               |
+| `honu-lagoon`         | A turtle, kelp and red flowers in a turquoise lagoon (dark) |
+| `koi-pond`            | Koi swimming between lily pads (dark)                       |
+| `jellyfish`           | Glowing jellyfish in deep blue water (dark)                 |
+| `paper-boats`         | Folded paper boats on teal water (dark)                     |
+| `fireflies`           | Fireflies over dark grass (dark)                            |
+| `moonlit`             | A crescent moon over drifting night clouds (dark)           |
 
 ## Switch themes
 
@@ -86,6 +86,6 @@ While this repository is private, you need read access to it and a machine alrea
 
 `only: 'dark'` or `only: 'light'` makes a theme for one mode. For a theme that follows the app's mode, leave `only` out and give both `dark` and `light`. Leave `hooks/make-colors.js` as it is: it is a generated file.
 
-For a moving background, give the theme a `scene` with an `svg`, an `alt` text and an optional `glass`. `clay-sun-scene.ts` is an example.
+For a moving background, give the theme a `scene` with an `svg`, an `alt` text and an optional `glass`. `dandelion-scene.ts` is an example. To move a still `svg` on the GPU, add a shader file, as `dandelion-wind.ts` does, name it in the scene's `shader`, and add it to the `Backdrop` hook in `register.tsx`.
 
 The list shows a swatch of the theme's colors. To show a picture instead, give the theme a `thumb`: a small still SVG, 168 by 96.

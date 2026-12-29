@@ -1,11 +1,11 @@
-import { claySunScene, claySunThumb } from './clay-sun-scene'
+import { dandelionScene, dandelionThumb } from './dandelion-scene'
 import type { ThemeDefinition } from './types'
 
 // Clay orange on warm ivory by day and warm charcoal by night.
-export const claySun: ThemeDefinition = {
-  id: 'clay-sun',
-  label: 'Clay Sun',
-  description: 'clay orange on warm ivory or charcoal, with a slowly turning sun (light and dark)',
+export const dandelion: ThemeDefinition = {
+  id: 'dandelion',
+  label: 'Dandelion',
+  description: 'a dandelion losing its seeds to the wind, clay on ivory or charcoal (light and dark)',
   roles: { accent: '#d97757', danger: '#c23b3b', success: '#5f8f5a', warning: '#c9952f', pro: '#8b74b8' },
   light: {
     gray: {
@@ -32,10 +32,12 @@ export const claySun: ThemeDefinition = {
       },
     },
   },
-  thumb: claySunThumb,
+  thumb: dandelionThumb,
   scene: {
-    svg: claySunScene,
-    alt: 'A dandelion-like sun turning slowly over soft hills, its seeds drifting away',
-    glass: { blur: 18, opacity: 0.72 },
+    svg: dandelionScene,
+    alt: 'A dandelion swaying on its stem while its seeds fly off one by one in the wind',
+    shader: 'dandelion-wind',
+    // No blur: the app would have to blur every frame again behind each panel.
+    glass: { blur: 0, opacity: 0.86 },
   },
 }

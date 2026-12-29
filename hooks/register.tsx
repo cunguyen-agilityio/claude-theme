@@ -99,9 +99,11 @@ export const register: Register = on => {
     if (scene === undefined || (e.surface !== 'desktop' && e.surface !== 'mobile')) {
       return next(e)
     }
-    const { Svg } = $.ui.resolve(e)
+    const { Shader, Svg } = $.ui.resolve(e)
+    const drawing = <Svg source={scene.svg} alt={scene.alt} isInteractive />
 
-    return <Svg source={scene.svg} alt={scene.alt} isInteractive />
+    // The engine reads the file's name here, so it can't come from the theme.
+    return scene.shader === 'dandelion-wind' ? <Shader module="./themes/dandelion-wind.ts">{drawing}</Shader> : drawing
   })
 
   // A bar above the prompt: the current theme on the left, and on the right a
