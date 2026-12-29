@@ -2,8 +2,8 @@
 
 A collection of themes for Claude, switched with one command. Themes show in the desktop and mobile apps. The terminal and permission prompts keep the app's own colors.
 
-| Theme | Look |
-| --- | --- |
+| Theme                | Look                                                                              |
+| -------------------- | --------------------------------------------------------------------------------- |
 | `clay-sun` (default) | Clay orange on warm ivory or charcoal, with a slowly turning sun (light and dark) |
 
 ## Switch themes
@@ -41,14 +41,20 @@ While this repository is private, you need read access to it and a machine alrea
 1. Create a file in `hooks/themes/`, such as `my-theme.ts`. `surface-*` are backgrounds, `text-*` is text, and `accent` is the accent color:
 
    ```ts
-   import type { ThemeDefinition } from './types'
+   import type { ThemeDefinition } from './types';
 
    export const myTheme: ThemeDefinition = {
      id: 'my-theme',
      label: 'My Theme',
      description: 'dark gray background, white text, blue accents (dark)',
      only: 'dark',
-     roles: { accent: '#5b9bd5', danger: '#e5605e', success: '#6fb58a', warning: '#e3bd4f', pro: '#a99be0' },
+     roles: {
+       accent: '#5b9bd5',
+       danger: '#e5605e',
+       success: '#6fb58a',
+       warning: '#e3bd4f',
+       pro: '#a99be0',
+     },
      dark: {
        gray: {
          anchors: {
@@ -62,7 +68,7 @@ While this repository is private, you need read access to it and a machine alrea
          },
        },
      },
-   }
+   };
    ```
 
 2. Import it in `hooks/themes/index.ts` and add it to the list. The first theme there is the default.
