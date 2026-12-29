@@ -54,24 +54,34 @@ export const tiles = (width: number, height: number, paint: Paint, { shadow = fa
     }
   }
   const colored = [...runs].map(([color, d]) => `<path stroke="${color}" d="${d}"/>`).join('')
-  const under = shadow ? `<path stroke="#000" opacity=".16" transform="translate(48 66)" d="${all}"/>` : ''
+  const under = shadow ? `<path stroke="#000" stroke-opacity=".16" transform="translate(48 66)" d="${all}"/>` : ''
 
   return `<g class="t">${under}${colored}<path stroke="url(#ink)" d="${all}"/></g>`
 }
 
 export const at = (x: number, y: number, inner: string) => `<g transform="translate(${round(x)} ${round(y)})">${inner}</g>`
 
+// Everything moves on the same clock, this many times a second: between two
+// ticks nothing is drawn again, which is what keeps a scene light. For the same
+// reason, only small things move. Skies, glows and water stay still.
+const TICKS = 15
+
+const tick = (seconds: number) => Math.round(seconds * TICKS) / TICKS
+
 /** Moves in a straight line through its place, from off screen to off screen, over and over. */
 export const crossing = (dx: number, dy: number, seconds: number, inner: string) =>
-  `<g class="cross" style="--a:${-dx}px,${-dy}px;--b:${dx}px,${dy}px;animation-duration:${seconds}s;animation-delay:-${seconds / 2}s">${inner}</g>`
+  `<g class="cross" style="--x:${dx}px;--y:${dy}px;animation-duration:${seconds}s;animation-delay:-${seconds / 2}s;animation-timing-function:steps(${seconds * TICKS})">${inner}</g>`
 
-/** Rocks between two places. */
-export const swaying = (dx: number, dy: number, seconds: number, delay: number, inner: string) =>
-  `<g class="sway" style="--a:${-dx}px,${-dy}px;--b:${dx}px,${dy}px;animation-duration:${round(seconds)}s;animation-delay:-${round(delay)}s">${inner}</g>`
+/** Rocks between two places, slowing down at each end. */
+export const swaying = (dx: number, dy: number, seconds: number, delay: number, inner: string) => {
+  const steps = Math.max(1, Math.round((seconds * TICKS) / WAVE))
 
-/** Fades down and back up. */
+  return `<g class="sway" style="--x:${dx}px;--y:${dy}px;animation-duration:${tick((steps * WAVE) / TICKS)}s;animation-delay:-${tick(delay)}s;animation-timing-function:steps(${steps})">${inner}</g>`
+}
+
+/** Fades down and back up. For small things only. */
 export const glowing = (seconds: number, delay: number, inner: string) =>
-  `<g class="glow" style="animation-duration:${round(seconds)}s;animation-delay:-${round(delay)}s">${inner}</g>`
+  `<g class="glow" style="animation-duration:${tick(seconds)}s;animation-delay:-${tick(delay)}s;animation-timing-function:steps(${Math.round(seconds * TICKS)})">${inner}</g>`
 
 /** Short rows of dashes, like light on water. */
 export const ripples = (seed: number, count: number, color: string): string => {
@@ -89,23 +99,18 @@ export const ripples = (seed: number, count: number, color: string): string => {
     }
   }
 
-  return swaying(24, 0, 16, 5, `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="7 9" opacity=".35"/>`)
+  return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="7 9" stroke-opacity=".35"/>`
 }
 
-/** Small dots in a few groups that dim in turn. */
+/** Small dots. A few of them twinkle. */
 export const specks = (seed: number, count: number, color: string, bottom = HEIGHT): string => {
   const next = random(seed)
+  const dot = () => `M${Math.round(next() * WIDTH)} ${Math.round(next() * bottom)}h.1`
+  const draw = (d: string, width: number) =>
+    `<path d="${d}" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`
+  const still = draw(Array.from({ length: count }, dot).join(''), 3)
 
-  return [0, 1, 2]
-    .map(group => {
-      let d = ''
-      for (let i = 0; i < count / 3; i++) {
-        d += `M${Math.round(next() * WIDTH)} ${Math.round(next() * bottom)}h.1`
-      }
-
-      return glowing(7 + group * 2, group * 3, `<path d="${d}" stroke="${color}" stroke-width="3.5" stroke-linecap="round"/>`)
-    })
-    .join('')
+  return still + Array.from({ length: 8 }, (_, i) => glowing(3 + (i % 4), i, draw(dot(), 5))).join('')
 }
 
 const GLYPHS = [
@@ -128,8 +133,18 @@ const ink = () => {
   return `<pattern id="ink" patternUnits="userSpaceOnUse" width="${8 * CELL_X}" height="${6 * CELL_Y}"><g fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1.7" stroke-linecap="round">${marks}</g></pattern>`
 }
 
-const MOTION = `.cross{animation:move linear infinite}.sway{animation:move ease-in-out infinite alternate}.glow{animation:dim ease-in-out infinite alternate}
-@keyframes move{from{transform:translate(var(--a))}to{transform:translate(var(--b))}}
+// Half a wave, cut into this many straight pieces.
+const WAVE = 8
+
+const wave = Array.from({ length: WAVE + 1 }, (_, i) => {
+  const place = Math.round(-Math.cos((i / WAVE) * Math.PI) * 1000) / 1000
+
+  return `${(i * 100) / WAVE}%{transform:translate(calc(var(--x)*${place}),calc(var(--y)*${place}))}`
+}).join('')
+
+const MOTION = `.cross{animation:cross infinite}.sway{animation:rock infinite alternate}.glow{animation:dim infinite alternate}
+@keyframes cross{from{transform:translate(calc(var(--x)*-1),calc(var(--y)*-1))}to{transform:translate(var(--x),var(--y))}}
+@keyframes rock{${wave}}
 @keyframes dim{to{opacity:.25}}`
 
 export type Drawing = {

@@ -53,7 +53,7 @@ const burst = (): Drawing => {
       at(
         1560,
         330,
-        glowing(9, 0, '<circle r="470" fill="url(#warm)"/>') +
+        '<circle r="470" fill="url(#warm)"/>' +
           tiles(440, 440, ray(0)) +
           glowing(6, 2, tiles(440, 440, ray(1))) +
           tiles(130, 130, core),
@@ -314,14 +314,14 @@ const jellies = (): Drawing => ({
       at(
         x as number,
         y as number,
-        swaying(
-          14,
-          34,
-          11 + i * 2,
-          i * 5,
-          `<circle r="${Math.round(330 * (scale as number))}" fill="url(#${light as string})"/>` +
+        `<circle r="${Math.round(330 * (scale as number))}" fill="url(#${light as string})"/>` +
+          swaying(
+            14,
+            34,
+            11 + i * 2,
+            i * 5,
             jelly(scale as number, colors as unknown as readonly [string, string, string], seed as number),
-        ),
+          ),
       ),
     )
     .reduce((all, each) => all + each, specks(17, 70, '#9fd0f5')),
@@ -396,7 +396,7 @@ const grass = (seed: number, tallest: number, colors: readonly [string, string])
 
 const fireflies = (): Drawing => {
   const next = random(27)
-  const flies = range(20)
+  const flies = range(16)
     .map(i => {
       const isPair = next() < 0.5
       const light = tiles(isPair ? 32 : 16, isPair ? 22 : 44, () => (i % 3 ? '#e4f27a' : '#fbffc2'))
@@ -409,7 +409,7 @@ const fireflies = (): Drawing => {
           20 + next() * 40,
           13 + next() * 12,
           next() * 20,
-          glowing(3 + next() * 3, next() * 6, `<circle r="${Math.round(80 + next() * 60)}" fill="url(#fly)"/>${light}`),
+          glowing(3 + next() * 3, next() * 6, `<circle r="${Math.round(56 + next() * 34)}" fill="url(#fly)"/>${light}`),
         ),
       )
     })
@@ -421,9 +421,9 @@ const fireflies = (): Drawing => {
     crop: [200, 640, 960],
     body:
       specks(9, 45, '#8fc7a4', 700) +
-      at(WIDTH / 2, HEIGHT - 220, swaying(5, 0, 7, 0, grass(3, 16, ['#2f7a56', '#1c5540']))) +
+      at(WIDTH / 2, HEIGHT - 220, grass(3, 16, ['#2f7a56', '#1c5540'])) +
       flies +
-      at(WIDTH / 2, HEIGHT - 200, swaying(8, 0, 6, 3, grass(12, 9, ['#4fa974', '#2a7352']))),
+      at(WIDTH / 2, HEIGHT - 200, grass(12, 9, ['#4fa974', '#2a7352'])),
   }
 }
 
@@ -447,7 +447,7 @@ const moonlit = (): Drawing => {
     crop: [1080, 60, 820],
     body:
       specks(40, 130, '#e6ecff', 1000) +
-      at(1480, 270, `${glowing(11, 0, '<circle r="380" fill="url(#moon)"/>')}${tiles(260, 260, moon)}`) +
+      at(1480, 270, `<circle r="380" fill="url(#moon)"/>${tiles(260, 260, moon)}`) +
       [
         [520, 250, 430, 330],
         [1620, 480, 460, 290],

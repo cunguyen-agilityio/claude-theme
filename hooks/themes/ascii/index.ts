@@ -15,7 +15,7 @@ const theme = ({ alt, ...definition }: AsciiTheme): ThemeDefinition => ({
       return asciiScene(definition.id)
     },
     alt,
-    glass: { blur: 14, opacity: 0.74 },
+    glass: { blur: 8, opacity: 0.8 },
   },
 })
 
