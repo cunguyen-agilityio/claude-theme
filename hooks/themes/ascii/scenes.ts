@@ -18,7 +18,7 @@ const turned = (degrees: number, paint: Paint): Paint => {
 const glow = (id: string, color: string, opacity = 0.5) =>
   `<radialGradient id="${id}"><stop offset="0" stop-color="${color}" stop-opacity="${opacity}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`
 
-// Clay Burst
+// Claude Burst
 
 const burst = (isThumb: boolean): Drawing => {
   const spokes = 14
@@ -466,7 +466,7 @@ const moonlit = (): Drawing => {
 }
 
 const DRAWINGS = {
-  'clay-burst': burst,
+  'claude-burst': burst,
   'cloud-drift': clouds,
   'honu-lagoon': lagoon,
   'koi-pond': pond,

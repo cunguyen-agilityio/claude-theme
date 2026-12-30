@@ -24,8 +24,8 @@ const theme = ({ alt, ...definition }: AsciiTheme): ThemeDefinition => ({
 /** Moving pictures made of character tiles. */
 export const asciiThemes: readonly ThemeDefinition[] = [
   theme({
-    id: 'clay-burst',
-    label: 'Clay Burst',
+    id: 'claude-burst',
+    label: 'Claude Burst',
     description: 'a clay burst of changing characters, and a little robot (dark)',
     alt: 'A clay-colored burst of changing characters at the top right of a warm black sky',
     companion: 'robot',

@@ -145,7 +145,7 @@ test('the next theme spreads over the old one, then melts away from its own', as
 })
 
 test('the robot runs over the bar of its own theme, from end to end', async ($, on) => {
-  engine(on, { theme: 'clay-burst' })
+  engine(on, { theme: 'claude-burst' })
   await $.session.start(START)
   const ui = await $.ui.mount({
     plugin: 'theme-for-claude',
