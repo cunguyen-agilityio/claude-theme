@@ -159,8 +159,8 @@ const stem = (x: number, y: number, rootX: number, thick: number, seed: number):
   const steps = 9
   const points = Array.from({ length: steps + 1 }, (_, i) => {
     const up = i / steps
-    // Straight out of the ground, bending as it climbs.
-    const middle = rootX + (x - rootX) * up ** 1.7 + (i % steps ? next(-1.2, 1.2) : 0)
+    // Nearly straight, with a slight bow. The wind shader knows this curve too.
+    const middle = rootX + (x - rootX) * up ** 1.3 + (i % steps ? next(-1.2, 1.2) : 0)
     const half = (thick / 2) * (1.25 - 0.55 * up) * next(0.86, 1.14)
 
     return { y: round(1010 + (y - 1010) * up), left: round(middle - half), right: round(middle + half) }

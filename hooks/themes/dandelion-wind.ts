@@ -34,12 +34,15 @@ const GROUND = 1010
 /** How many screen points one unit takes: the Svg covers the window. */
 const zoom = () => max(size.x / 1600, size.y / 1000)
 
-/** How far a stem leans at a height, as if it were bent from its root. */
+/**
+ * How far a stem leans at a height. It keeps its shape and tips over its root as
+ * one stiff piece, flower and all: a stem that bows in a light wind looks wrong.
+ */
 const lean = (y: number, late: number) => {
-  const up = clamp((GROUND - y) / 618, 0, 1.2)
-  const wind = sin(time * 0.62 - late) * 11 + sin(time * 1.07 - late * 1.7) * 5 - 4
+  const up = max((GROUND - y) / 618, 0)
+  const wind = sin(time * 0.62 - late) * 10 + sin(time * 1.07 - late * 1.7) * 4 - 4
 
-  return wind * up * sqrt(up)
+  return wind * up
 }
 
 /** How far the grass leans: gusts that run to the left, and a quick flutter. */
@@ -95,15 +98,19 @@ const bent = picture(p => {
   const right = smoothstep(1330, 1385, x)
   const flowers = mix(mix(lean(y, 0), lean(y, 2.4) * 1.3, left), lean(y, 1.1) * 1.2, right)
 
-  // Among the grass a stem still moves as a stem.
-  const stem = max(near(x, 1236 - 66 * up * up), max(near(x, 402), near(x, 1458)))
+  // Among the grass a stem still moves as a stem. Looked for where it stood
+  // before it leaned, or its edge would wave with the grass.
+  const stood = x - flowers * rising()
+  const middle = 1236 - 66 * up * (0.7 + 0.3 * up)
+  const stem = max(near(stood, middle), max(near(stood, 402), near(stood, 1458)))
   const low = smoothstep(770, 830, y) * (1 - stem)
   const shift = mix(flowers, gust(x, y), low)
 
-  // The head of the big flower quivers a little.
+  // The head of the big flower quivers a little, and the stem under it doesn't.
   const awayX = x - 1170
   const awayY = y - 392
-  const head = 1 - smoothstep(60, 190, sqrt(awayX * awayX + awayY * awayY))
+  const isStem = near(stood, middle) * smoothstep(-10, 30, awayY)
+  const head = (1 - smoothstep(60, 190, sqrt(awayX * awayX + awayY * awayY))) * (1 - isStem)
   const quiver = sin(time * 2.3 + x * 0.045 + y * 0.03) * 1.3 * head
   const lift = sin(time * 1.9 + x * 0.035 - y * 0.04) * 0.9 * head
 
