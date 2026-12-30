@@ -16,8 +16,9 @@ const UNSEEN = '#d9775700';
 
 // Two rows of these, and the author's name under them, are as tall as the app
 // shows without scrolling.
-const CARD = { width: 91, height: 52 };
+const CARD = { width: 80, height: 46 };
 const ROWS = 2;
+const BLANK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>';
 
 // What the bar draws. The choice itself is kept in the store.
 const current = atom(
@@ -291,14 +292,13 @@ export const register: Register = (on) => {
     // The message box is in the middle, with this much room on each side.
     const width = floatColumns - 2 * maxColumns - 4;
 
-    if (
-      e.surface !== 'desktop' ||
-      width < 10 ||
-      find(await read($, current))?.companion !== 'robot'
-    ) {
+    const companion = find(await read($, current))?.companion;
+
+    if (e.surface !== 'desktop' || width < 10 || companion === undefined) {
       return next(e);
     }
     const { Box, Client } = $.ui.resolve(e);
+    const height = companion === 'pets' ? 4 : 3;
 
     return (
       <Box width={0}>
@@ -307,9 +307,13 @@ export const register: Register = (on) => {
           anchor="above"
           right={2}
           width={width}
-          height={3}
+          height={height}
         >
-          <Client key="robot" module="./robot.tsx" width="100%" height={3} />
+          {companion === 'pets' ? (
+            <Client key="pets" module="./pets.tsx" width="100%" height={height} />
+          ) : (
+            <Client key="robot" module="./robot.tsx" width="100%" height={height} />
+          )}
         </Box>
       </Box>
     );
@@ -423,6 +427,13 @@ export const register: Register = (on) => {
                 gap="xs"
               >
                 {cards.slice(row * perRow, (row + 1) * perRow)}
+                {row === ROWS - 1 &&
+                  Array.from({ length: ROWS * perRow - cards.length }, (_, i) => (
+                    // As wide as a card, so the columns stay in line.
+                    <Box key={`blank-${i}`} borderStyle="round" borderColor={UNSEEN}>
+                      <Svg source={BLANK} alt="" width={CARD.width} height={CARD.height} />
+                    </Box>
+                  ))}
               </Box>
             ))}
           </Box>

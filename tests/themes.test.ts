@@ -174,6 +174,40 @@ test('the robot runs over the bar of its own theme, from end to end', async ($, 
   await ui.unmount()
 })
 
+test('the pets move about over the bar of their own theme with a ball, and stay inside it', async ($, on) => {
+  engine(on, { theme: 'pets' })
+  await $.session.start(START)
+  const ui = await $.ui.mount({
+    plugin: 'theme-for-claude',
+    component: 'BesidePrompt',
+    surface: 'desktop',
+    props: { maxColumns: 10, floatRows: 14, floatColumns: 120, isWorking: false, view: {} },
+  })
+  await ui.resize({ columns: 96, rows: 4 })
+  const places = async () => {
+    const tree = JSON.stringify(await ui.drawn({ in: 'pets' }))
+    // A pet is as wide as this, and no part of one is.
+    return [...tree.matchAll(/"left":([\d.]+),"top":0,"width":5.5,/g)].map(match => Number(match[1]))
+  }
+  await ui.advance(100)
+  const seen = Array.from({ length: 4 }, () => new Set<number>())
+  const rolled = new Set<number>()
+
+  for (let second = 0; second < 30; second++) {
+    await ui.advance(1000)
+    const now = await places()
+    expect(now.length).toBe(4)
+    const ball = /"left":(-?[\d.]+),"top":-?[\d.]+,"width":1\.625,/.exec(JSON.stringify(await ui.drawn({ in: 'pets' })))
+    rolled.add(Number(ball?.[1]))
+    now.forEach((place, i) => seen[i]?.add(place))
+    expect(Math.min(...now) >= 0 && Math.max(...now) <= 90.5).toBe(true)
+  }
+  expect(seen.every(places => places.size > 3)).toBe(true)
+  expect(rolled.size).toBeGreaterThan(5)
+  expect(Math.min(...rolled) >= 0 && Math.max(...rolled) <= 96 - 1.625).toBe(true)
+  await ui.unmount()
+})
+
 test('picks during a change wait for it, and only the last one shows', async ($, on) => {
   const clock = mock.clock(on)
   const painted = engine(on, {}, clock)

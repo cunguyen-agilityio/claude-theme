@@ -12,6 +12,7 @@ A collection of themes for Claude, switched with one command. Themes show in the
 | `paper-boats`         | Folded paper boats on a teal lake (dark)                  |
 | `fireflies`           | Fireflies over a meadow at night (dark)                   |
 | `moonlit`             | A crescent moon over a sea of night clouds (dark)         |
+| `pets`                | Dogs and cats that play ball, and a lawn at night (dark)  |
 | `claude-burst`        | A burst of changing characters and a little robot (dark)  |
 
 ## Switch themes

@@ -13,7 +13,7 @@ export type ThemeDefinition = ThemeColorsDefinition & {
   /** A small still picture for the list of themes, as an SVG. Without one, its colors are shown. */
   thumb?: string
   /** Who runs along the top of the theme bar. Each one is named in the `BesidePrompt` hook. */
-  companion?: 'robot'
+  companion?: 'robot' | 'pets'
   /** A background, drawn as an SVG. It may move with CSS animation, or be still under a shader. */
   scene?: {
     svg: string
