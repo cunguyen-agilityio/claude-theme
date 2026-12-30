@@ -46,26 +46,6 @@ export const asciiThemes: readonly ThemeDefinition[] = [
     },
   }),
   theme({
-    id: 'cloud-drift',
-    label: 'Cloud Drift',
-    description: 'white clouds drifting over a blue sky (light)',
-    alt: 'White clouds made of character tiles drifting across a blue sky',
-    only: 'light',
-    roles: { accent: '#1f6fc4', danger: '#c23a48', success: '#2f8058', warning: '#a8740f', pro: '#6a5cc0' },
-    light: {
-      gray: {
-        anchors: {
-          'surface-0': '#edf6fe',
-          'surface-1': '#f5faff',
-          'surface-2': '#f9fcff',
-          'text-primary': '#10263c',
-          'text-secondary': '#2c4761',
-          'text-muted': '#3d566f',
-        },
-      },
-    },
-  }),
-  theme({
     id: 'honu-lagoon',
     label: 'Honu Lagoon',
     description: 'a turtle, kelp and red flowers in a turquoise lagoon (dark)',

@@ -64,44 +64,6 @@ const burst = (isThumb: boolean): Drawing => {
   }
 }
 
-// Cloud Drift
-
-const cloud = (scale: number, colors: readonly [string, string, string]): string => {
-  const paint: Paint = (px, py) => {
-    const x = px / scale
-    const y = py / scale
-    const isIn =
-      inEllipse(x, y, -8, -14, 70, 66) ||
-      inEllipse(x, y, 72, -4, 58, 48) ||
-      inEllipse(x, y, -92, 12, 62, 44) ||
-      inEllipse(x, y, 130, 22, 48, 32) ||
-      inEllipse(x, y, 0, 40, 160, 30)
-
-    return isIn ? (y > 32 ? colors[2] : y > 0 ? colors[1] : colors[0]) : undefined
-  }
-
-  return tiles(380 * scale, 170 * scale, paint)
-}
-
-const clouds = (): Drawing => {
-  const white = ['#ffffff', '#f7fbff', '#e2effb'] as const
-  const places = [
-    [560, 250, 1.1, 260],
-    [1480, 160, 0.8, 320],
-    [1250, 520, 0.7, 360],
-    [330, 720, 1, 290],
-    [1640, 860, 1.05, 270],
-    [840, 1010, 0.75, 340],
-    [130, 90, 0.7, 380],
-  ] as const
-
-  return {
-    sky: ['#6fb8f7', '#a5d5fb', '#7fc0f8'],
-    crop: [300, 80, 760],
-    body: places.map(([x, y, scale, seconds]) => at(x, y, crossing(2200, 0, seconds, cloud(scale, white)))).join(''),
-  }
-}
-
 // Honu Lagoon
 
 const turtle = (): string => {
@@ -467,7 +429,6 @@ const moonlit = (): Drawing => {
 
 const DRAWINGS = {
   'claude-burst': burst,
-  'cloud-drift': clouds,
   'honu-lagoon': lagoon,
   'koi-pond': pond,
   jellyfish: jellies,

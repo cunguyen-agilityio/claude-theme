@@ -113,9 +113,15 @@ const channels = (hex: string) =>
     number,
   ];
 
-/** The same circle as numbers, for a scene whose shader draws it. */
-export const leavingValues = (next: ThemeDefinition | undefined) => {
-  const [r, g, b] = channels(next ? groundOf(next).dark : '#000000');
+/**
+ * The same circle as numbers, for a scene whose shader draws it. A shader can't
+ * ask for light or dark, so the mode the old theme is kept in decides.
+ */
+export const leavingValues = (
+  next: ThemeDefinition | undefined,
+  mode: 'light' | 'dark' = 'dark',
+) => {
+  const [r, g, b] = channels(next ? groundOf(next)[mode] : '#000000');
   const [edgeR, edgeG, edgeB] = channels(next ? accentOf(next) : '#000000');
 
   return { leaves: next ? 1 : 0, r, g, b, edgeR, edgeG, edgeB };

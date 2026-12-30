@@ -19,7 +19,7 @@ export type ThemeDefinition = ThemeColorsDefinition & {
     /** What the drawing shows, for someone who can't see it. */
     alt: string
     /** The shader that plays over it. Each one is named in the `Backdrop` hook. */
-    shader?: 'dandelion-wind'
+    shader?: 'dandelion-wind' | 'cloud-sky'
     /** How the app's panels frost over it. */
     glass?: ThemeBackdropGlass
   }

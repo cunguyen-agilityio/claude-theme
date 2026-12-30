@@ -204,12 +204,22 @@ export const register: Register = (on) => {
     const following = theme.id === leaves ? cover : undefined;
 
     // The engine reads the file's name here, so it can't come from the theme.
-    // This shader draws the circle itself, over a picture that stays the same.
+    // Each shader draws the circle itself, over a picture that stays the same.
     if (scene.shader === 'dandelion-wind') {
       return (
         <Shader
           module="./themes/dandelion-wind.ts"
           values={leavingValues(following)}
+        >
+          <Svg source={scene.svg} alt={scene.alt} isInteractive />
+        </Shader>
+      );
+    }
+    if (scene.shader === 'cloud-sky') {
+      return (
+        <Shader
+          module="./themes/cloud-sky.ts"
+          values={leavingValues(following, 'light')}
         >
           <Svg source={scene.svg} alt={scene.alt} isInteractive />
         </Shader>
