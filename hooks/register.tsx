@@ -14,6 +14,11 @@ const CLAY = '#d97757';
 // Clay at no strength. Desktop draws the word `transparent` in the text's color.
 const UNSEEN = '#d9775700';
 
+// Two rows of these, and the author's name under them, are as tall as the app
+// shows without scrolling.
+const CARD = { width: 91, height: 52 };
+const ROWS = 2;
+
 // What the bar draws. The choice itself is kept in the store.
 const current = atom(
   { plugin: 'theme-for-claude', key: 'current' } as const,
@@ -357,8 +362,8 @@ export const register: Register = (on) => {
             <Svg
               source={framed(source, id === shown)}
               alt={label}
-              width={126}
-              height={72}
+              width={CARD.width}
+              height={CARD.height}
             />
             <Text bold={id === shown} dimColor={id !== shown}>
               {label}
@@ -368,8 +373,16 @@ export const register: Register = (on) => {
       );
     };
 
+    const cards = [
+      ...themes.map((each) =>
+        card(each.id, each.label, thumb(each), () => switchTo($, each)),
+      ),
+      card(OFF, 'Off', offThumb, () => turnOff($)),
+    ];
+    const perRow = Math.ceil(cards.length / ROWS);
+
     return (
-      <Box flexDirection="column" gap="md">
+      <Box flexDirection="column" gap="sm">
         <Box
           flexDirection="row"
           justifyContent="space-between"
@@ -397,11 +410,21 @@ export const register: Register = (on) => {
           </Button>
         </Box>
         {isOpen && (
-          <Box flexDirection="row" flexWrap="wrap" gap="xs">
-            {themes.map((each) =>
-              card(each.id, each.label, thumb(each), () => switchTo($, each)),
-            )}
-            {card(OFF, 'Off', offThumb, () => turnOff($))}
+          // Where there is little width, the rows scroll sideways together. Were
+          // the list taller instead, the app would scroll the whole bar, and draw
+          // it anew at each step, which loses the place.
+          <Box key="list" flexDirection="column" gap="xs" overflowX="scroll">
+            {Array.from({ length: ROWS }, (_, row) => (
+              <Box
+                key={`row-${row}`}
+                flexDirection="row"
+                // As wide as the bar, where there is room for more than the cards.
+                justifyContent="space-between"
+                gap="xs"
+              >
+                {cards.slice(row * perRow, (row + 1) * perRow)}
+              </Box>
+            ))}
           </Box>
         )}
         {isOpen && (
