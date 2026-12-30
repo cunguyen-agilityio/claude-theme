@@ -88,15 +88,15 @@ const lumps = (x: number, y: number, period: number, kind: number) => {
 
 /** Lumps on lumps, like the head of a cauliflower. */
 const puffy = (fromX: number, fromY: number) => {
-  const x = fromX + (layered(fromX, fromY, 8, 41) - 0.5) * 0.09
-  const y = fromY + (layered(fromX, fromY, 8, 51) - 0.5) * 0.09
+  const x = fromX + (layered(fromX, fromY, 8, 41) - 0.5) * 0.035
+  const y = fromY + (layered(fromX, fromY, 8, 51) - 0.5) * 0.035
 
   return lumps(x * 9, y * 9, 9, 31) * 0.5 + lumps(x * 20, y * 20, 20, 33) * 0.3 + lumps(x * 43, y * 43, 43, 35) * 0.2
 }
 
 // Made once and then only read, so a frame costs little: large shapes, fine
 // edges, a slow bend that keeps the pattern from showing, and round lumps.
-const grain: Buffer = buffer({ size: [512, 512], float: 16, wrap: 'repeat', once: true }, p =>
+const grain: Buffer = buffer({ size: [1024, 1024], float: 16, wrap: 'repeat', once: true }, p =>
   vec4(layered(p.uv.x, p.uv.y, 4, 1), layered(p.uv.x, p.uv.y, 8, 11), layered(p.uv.x, p.uv.y, 3, 21), puffy(p.uv.x, p.uv.y)),
 )
 
@@ -116,11 +116,11 @@ const thickness = (x: number, y: number, bend: number) => {
 // The clouds that look like someone. Where each starts across the sky, its
 // height, its half width and its speed, in window heights.
 const FRIENDS = table([
-  [0.7, 0.7, 0.08, 0.0044],
-  [0.3, 0.64, 0.075, 0.005],
-  [0.6, 0.26, 0.07, 0.0056],
-  [0.49, 0.88, 0.055, 0.0064],
-  [0.23, 0.2, 0.06, 0.006],
+  [0.7, 0.7, 0.056, 0.0044],
+  [0.3, 0.64, 0.053, 0.005],
+  [0.6, 0.26, 0.05, 0.0056],
+  [0.49, 0.88, 0.04, 0.0064],
+  [0.23, 0.2, 0.043, 0.006],
 ])
 const COUNT = 5
 
@@ -589,42 +589,9 @@ const sky: Buffer = buffer({ scale: 0.42, float: 16 }, (p: Pixel) => {
   const haze = (1 - high) * 0.25
   const solid = cover * (1 - haze)
 
-  let red = mix(mix(0.74, 0.25, high), mix(0.66, 1, lit), solid)
-  let green = mix(mix(0.88, 0.55, high), mix(0.75, 0.995, lit), solid)
-  let blue = mix(mix(0.98, 0.91, high), mix(0.87, 0.985, lit), solid)
-
-  for (const index of range(COUNT)) {
-    const at = seenFrom(index, p.point.x, p.point.y)
-
-    if (abs(at.x) < 1.4 && abs(at.y) < 1.2) {
-      // The body keeps its lumps: they move with it, never through it.
-      const grainX = at.x * 0.17 + index * 0.37
-      const grainY = at.y * 0.17 + index * 0.21
-      const lump = grain.sample(vec2(grainX, grainY))
-      // The same lumps, a step nearer to the sun: a side that faces it is bright.
-      const sunward = grain.sample(vec2(grainX + 0.006, grainY + 0.011))
-      const start = who(index) * PARTS
-      let sum = 0
-
-      for (const part of range(PARTS)) {
-        const oval = BODIES.at(start + part)
-        const awayX = (at.x - oval.x) / oval.z
-        const awayY = (at.y - oval.y) / oval.w
-        sum = sum + exp((1 - sqrt(awayX * awayX + awayY * awayY)) * 9)
-      }
-      const body = log(sum) / 9 + (lump.a - 0.7) * 0.7 + (lump.g - 0.5) * 0.3 + 0.03
-      // The animals sit on a bank of cloud with a soft base. The rest of it is
-      // solid, or the clouds that pass behind would show through.
-      const isSmall = index > 2
-      const thin = isSmall ? 1 : smoothstep(-0.84, -0.7, at.y + (lump.r - 0.5) * 0.5)
-      const cloud = smoothstep(-0.03, 0.09, body) * thin
-      const relief = (lump.a - sunward.a) * 1.3 + (lump.a - 0.74) * 0.9 + (lump.g - sunward.g) * 0.5
-      const bright = clamp(0.79 + relief + (lump.b - 0.5) * 0.7 + min(at.y, 0.25) * (isSmall ? 0.5 : 0.42), 0, 1)
-      red = mix(red, mix(0.56, 0.995, bright), cloud)
-      green = mix(green, mix(0.66, 0.99, bright), cloud)
-      blue = mix(blue, mix(0.84, 0.985, bright), cloud)
-    }
-  }
+  const red = mix(mix(0.74, 0.25, high), mix(0.66, 1, lit), solid)
+  const green = mix(mix(0.88, 0.55, high), mix(0.75, 0.995, lit), solid)
+  const blue = mix(mix(0.98, 0.91, high), mix(0.87, 0.985, lit), solid)
 
   return vec4(red, green, blue, 1)
 })
@@ -682,7 +649,41 @@ const shown = picture(p => {
   let green = color.g
   let blue = color.b
 
-  // The eyes are drawn here, where the picture is at its sharpest.
+  // The animals are drawn here and not with the sky, as their size calls for
+  // all the sharpness there is.
+  for (const index of range(COUNT)) {
+    const at = seenFrom(index, p.point.x, p.point.y)
+
+    if (abs(at.x) < 1.4 && abs(at.y) < 1.2) {
+      // The body keeps its lumps: they move with it, never through it.
+      const grainX = at.x * 0.17 + index * 0.37
+      const grainY = at.y * 0.17 + index * 0.21
+      const lump = grain.sample(vec2(grainX, grainY))
+      // The same lumps, a step nearer to the sun: a side that faces it is bright.
+      const sunward = grain.sample(vec2(grainX + 0.006, grainY + 0.011))
+      const start = who(index) * PARTS
+      let sum = 0
+
+      for (const part of range(PARTS)) {
+        const oval = BODIES.at(start + part)
+        const awayX = (at.x - oval.x) / oval.z
+        const awayY = (at.y - oval.y) / oval.w
+        sum = sum + exp((1 - sqrt(awayX * awayX + awayY * awayY)) * 9)
+      }
+      const body = log(sum) / 9 + (lump.a - 0.7) * 0.7 + (lump.g - 0.5) * 0.3 + 0.03
+      // The animals sit on a bank of cloud with a soft base. The rest of it is
+      // solid, or the clouds that pass behind would show through.
+      const isSmall = index > 2
+      const thin = isSmall ? 1 : smoothstep(-0.84, -0.7, at.y + (lump.r - 0.5) * 0.5)
+      const cloud = smoothstep(-0.03, 0.09, body) * thin
+      const relief = (lump.a - sunward.a) * 1.1 + (lump.a - 0.78) * 0.8 + (lump.g - sunward.g) * 0.25
+      const bright = clamp(0.79 + relief + (lump.b - 0.5) * 0.7 + min(at.y, 0.25) * (isSmall ? 0.5 : 0.42), 0, 1)
+      red = mix(red, mix(0.56, 0.995, bright), cloud)
+      green = mix(green, mix(0.66, 0.99, bright), cloud)
+      blue = mix(blue, mix(0.84, 0.985, bright), cloud)
+    }
+  }
+
   for (const index of range(COUNT)) {
     const at = seenFrom(index, p.point.x, p.point.y)
 

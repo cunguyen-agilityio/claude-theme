@@ -100,11 +100,11 @@ export const cloudScene = sky(
     plain(560, 760, 2.2, 0.5, 0.7) +
     plain(1420, 860, 2.8, 0.6, 0.75) +
     plain(560, 190, 1.6, 0.7, 0.8) +
-    animal('rabbit', 330, 360, 0.75, 4, 2) +
-    animal('bear', 1280, 300, 0.8, -4, 2) +
-    animal('cat', 1020, 740, 0.7, -4, 2) +
-    animal('small', 780, 120, 0.55, 4, 2) +
-    animal('small', 160, 800, 0.6, -4, 2),
+    animal('rabbit', 330, 360, 0.53, 4, 2) +
+    animal('bear', 1280, 300, 0.56, -4, 2) +
+    animal('cat', 1020, 740, 0.5, -4, 2) +
+    animal('small', 780, 120, 0.4, 4, 2) +
+    animal('small', 160, 800, 0.43, -4, 2),
 )
 
 export const cloudThumb = sky('0 0 1000 571', plain(860, 470, 2.6, 0.7, 0.85) + animal('bear', 480, 330, 3.3, -5, 2.6))
