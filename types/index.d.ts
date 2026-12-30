@@ -6,10 +6,11 @@ declare module 'claude-code' {
       /** Whether the list of themes is open. */
       isPicking: boolean
       /**
-       * A change of theme on screen: `color` is the theme whose colors cover the
-       * background, and `leaves` the one being covered, or empty once it is gone.
+       * A change of theme on screen: `leaves` is the theme being covered,
+       * `color` the one whose color covers it, and `opened` the one whose color the
+       * scene on screen opened from. Each is empty when there is none.
        */
-      change: { color: string; leaves: string }
+      change: { leaves: string; color: string; opened: string }
     }
   }
 }

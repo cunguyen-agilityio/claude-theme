@@ -1,6 +1,7 @@
 import type { ThemeBackdropGlass } from 'claude-code'
 
 import type { makeColors } from '../make-colors.js'
+import type { Living } from './living/stills'
 
 export type ThemeColorsDefinition = Parameters<typeof makeColors>[0]
 
@@ -19,7 +20,7 @@ export type ThemeDefinition = ThemeColorsDefinition & {
     /** What the drawing shows, for someone who can't see it. */
     alt: string
     /** The shader that plays over it. Each one is named in the `Backdrop` hook. */
-    shader?: 'dandelion-wind' | 'cloud-sky'
+    shader?: 'dandelion-wind' | 'cloud-sky' | Living
     /** How the app's panels frost over it. */
     glass?: ThemeBackdropGlass
   }

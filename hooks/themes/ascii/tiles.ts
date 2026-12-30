@@ -1,13 +1,13 @@
 // Pictures made of character tiles. Each run of tiles is one dashed line, and
 // the characters are a pattern laid over it, which keeps a scene small.
 
-export const WIDTH = 1920
-export const HEIGHT = 1200
-export const CELL_X = 16
-export const CELL_Y = 22
+const WIDTH = 1920
+const HEIGHT = 1200
+const CELL_X = 16
+const CELL_Y = 22
 
 /** A repeatable random source, so a scene comes out the same every time. */
-export const random = (seed: number) => {
+const random = (seed: number) => {
   let state = seed
 
   return () => {
@@ -25,7 +25,7 @@ const round = (value: number) => Math.round(value * 10) / 10
 export type Paint = (x: number, y: number) => string | undefined
 
 /** Tiles covering a box of `width` by `height`, centered on 0,0. */
-export const tiles = (width: number, height: number, paint: Paint, { shadow = false } = {}): string => {
+export const tiles = (width: number, height: number, paint: Paint): string => {
   const columns = Math.ceil(width / CELL_X)
   const rows = Math.ceil(height / CELL_Y)
   const left = -Math.floor(columns / 2) * CELL_X
@@ -54,53 +54,11 @@ export const tiles = (width: number, height: number, paint: Paint, { shadow = fa
     }
   }
   const colored = [...runs].map(([color, d]) => `<path stroke="${color}" d="${d}"/>`).join('')
-  const under = shadow ? `<path stroke="#000" stroke-opacity=".16" transform="translate(48 66)" d="${all}"/>` : ''
 
-  return `<g class="t">${under}${colored}<path stroke="url(#ink)" d="${all}"/></g>`
+  return `<g class="t">${colored}<path stroke="url(#ink)" d="${all}"/></g>`
 }
 
 export const at = (x: number, y: number, inner: string) => `<g transform="translate(${round(x)} ${round(y)})">${inner}</g>`
-
-// Everything moves on the same clock, this many times a second: between two
-// ticks nothing is drawn again, which is what keeps a scene light. For the same
-// reason, only small things move. Skies, glows and water stay still.
-const TICKS = 15
-
-const tick = (seconds: number) => Math.round(seconds * TICKS) / TICKS
-
-/** Moves in a straight line through its place, from off screen to off screen, over and over. */
-export const crossing = (dx: number, dy: number, seconds: number, inner: string) =>
-  `<g class="cross" style="--x:${dx}px;--y:${dy}px;animation-duration:${seconds}s;animation-delay:-${seconds / 2}s;animation-timing-function:steps(${seconds * TICKS})">${inner}</g>`
-
-/** Rocks between two places, slowing down at each end. */
-export const swaying = (dx: number, dy: number, seconds: number, delay: number, inner: string) => {
-  const steps = Math.max(1, Math.round((seconds * TICKS) / WAVE))
-
-  return `<g class="sway" style="--x:${dx}px;--y:${dy}px;animation-duration:${tick((steps * WAVE) / TICKS)}s;animation-delay:-${tick(delay)}s;animation-timing-function:steps(${steps})">${inner}</g>`
-}
-
-/** Fades down and back up. For small things only. */
-export const glowing = (seconds: number, delay: number, inner: string) =>
-  `<g class="glow" style="animation-duration:${tick(seconds)}s;animation-delay:-${tick(delay)}s;animation-timing-function:steps(${Math.round(seconds * TICKS)})">${inner}</g>`
-
-/** Short rows of dashes, like light on water. */
-export const ripples = (seed: number, count: number, color: string): string => {
-  const next = random(seed)
-  let d = ''
-
-  for (let i = 0; i < count; i++) {
-    const x = Math.floor((next() * WIDTH) / CELL_X) * CELL_X
-    const y = Math.floor((next() * HEIGHT) / CELL_Y) * CELL_Y
-    const rows = 2 + Math.floor(next() * 4)
-
-    for (let row = 0; row < rows; row++) {
-      const inset = Math.floor(next() * 4) * CELL_X
-      d += `M${x + inset} ${y + row * CELL_Y}h${(4 + Math.floor(next() * 8)) * CELL_X}`
-    }
-  }
-
-  return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="7 9" stroke-opacity=".35"/>`
-}
 
 /**
  * Dots that fade and grow in, flicker, and go, each in its own time. A dot has
@@ -153,17 +111,6 @@ export const twinkling = (seed: number, count: number, color: string) => {
       )
     }).join('')}</g>`,
   }
-}
-
-/** Small dots. A few of them twinkle. */
-export const specks = (seed: number, count: number, color: string, bottom = HEIGHT): string => {
-  const next = random(seed)
-  const dot = () => `M${Math.round(next() * WIDTH)} ${Math.round(next() * bottom)}h.1`
-  const draw = (d: string, width: number) =>
-    `<path d="${d}" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`
-  const still = draw(Array.from({ length: count }, dot).join(''), 3)
-
-  return still + Array.from({ length: 8 }, (_, i) => glowing(3 + (i % 4), i, draw(dot(), 5))).join('')
 }
 
 const GLYPHS = [
@@ -257,20 +204,6 @@ export const changingInk = (isStill: boolean) => {
   }
 }
 
-// Half a wave, cut into this many straight pieces.
-const WAVE = 8
-
-const wave = Array.from({ length: WAVE + 1 }, (_, i) => {
-  const place = Math.round(-Math.cos((i / WAVE) * Math.PI) * 1000) / 1000
-
-  return `${(i * 100) / WAVE}%{transform:translate(calc(var(--x)*${place}),calc(var(--y)*${place}))}`
-}).join('')
-
-const MOTION = `.cross{animation:cross infinite}.sway{animation:rock infinite alternate}.glow{animation:dim infinite alternate}
-@keyframes cross{from{transform:translate(calc(var(--x)*-1),calc(var(--y)*-1))}to{transform:translate(var(--x),var(--y))}}
-@keyframes rock{${wave}}
-@keyframes dim{to{opacity:.25}}`
-
 export type Drawing = {
   /** The background's colors, from the top left to the bottom right. */
   sky: readonly string[]
@@ -289,7 +222,7 @@ export const render = ({ sky, defs = '', motion = '', body, crop }: Drawing, isT
   const stops = sky.map((color, i) => `<stop offset="${round(i / (sky.length - 1))}" stop-color="${color}"/>`).join('')
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" preserveAspectRatio="xMidYMid slice">
-<style>.t path{fill:none;stroke-width:21;stroke-dasharray:15 1}${isThumb ? '' : MOTION + motion}</style>
+<style>.t path{fill:none;stroke-width:21;stroke-dasharray:15 1}${isThumb ? '' : motion}</style>
 <defs><linearGradient id="sky" x1="0" y1="0" x2=".6" y2="1">${stops}</linearGradient>${defs}${ink()}
 <pattern id="mesh" patternUnits="userSpaceOnUse" width="${CELL_X}" height="${CELL_Y}"><path d="M0 0H${CELL_X}M0 0V${CELL_Y}" stroke="#fff" stroke-opacity=".05"/></pattern></defs>
 <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#sky)"/><rect width="${WIDTH}" height="${HEIGHT}" fill="url(#mesh)"/>

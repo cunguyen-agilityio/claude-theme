@@ -24,9 +24,9 @@ const isPicking = atom(
   false,
 );
 
-// The change of theme that shows now. Any scene but the one that leaves opens
-// from the color that covered it.
-const STILL = { color: '', leaves: '' };
+// The change of theme that shows now: the scene that leaves, the theme whose
+// color covers it, and the one whose color the scene on screen opened from.
+const STILL = { leaves: '', color: '', opened: '' };
 const change = atom(
   { plugin: 'theme-for-claude', key: 'change' } as const,
   STILL,
@@ -75,17 +75,14 @@ const turnOff = async ($: EngineInterface) => {
  * app has much to redraw for each theme, so picks that come during a change
  * never start one of their own: the last of them gets one when this is done.
  */
-const run = async (
-  $: EngineInterface,
-  theme: ThemeDefinition,
-  now: number,
-) => {
+const run = async ($: EngineInterface, theme: ThemeDefinition, now: number) => {
   busyUntil = now + COVERED + SETTLED + 2000;
   const color = theme.id;
   const old = find(painted?.id);
+  const isCovered = old?.scene !== undefined;
 
-  if (old?.scene !== undefined) {
-    await update($, change, () => ({ color, leaves: old.id }));
+  if (old !== undefined && isCovered) {
+    await update($, change, (was) => ({ ...was, leaves: old.id, color }));
     await $.clock.sleep(COVERED);
   }
   const next = find(wanted);
@@ -95,7 +92,10 @@ const run = async (
 
     return undefined;
   }
-  await update($, change, () => ({ color, leaves: '' }));
+  await update($, change, () => ({
+    ...STILL,
+    opened: isCovered ? color : '',
+  }));
   const result = painted?.id === next.id ? undefined : await paint($, next);
 
   $.clock.after(SETTLED, async () => {
@@ -199,31 +199,71 @@ export const register: Register = (on) => {
       return next(e);
     }
     const { Shader, Svg } = $.ui.resolve(e);
-    const { color, leaves } = await read($, change);
-    const cover = find(color);
-    const following = theme.id === leaves ? cover : undefined;
+    const { leaves, color, opened } = await read($, change);
+    const following = theme.id === leaves ? find(color) : undefined;
+    const cover = find(opened);
+    // It stays the same picture as the scene leaves, so the app has no more to
+    // draw then. A shader that bends its picture needs it without the color.
+    const picture =
+      cover !== undefined && scene.shader !== 'dandelion-wind'
+        ? arriving(scene.svg, cover)
+        : scene.svg;
 
-    // The engine reads the file's name here, so it can't come from the theme.
-    // Each shader draws the circle itself, over a picture that stays the same.
-    if (scene.shader === 'dandelion-wind') {
-      return (
-        <Shader
-          module="./themes/dandelion-wind.ts"
-          values={leavingValues(following)}
-        >
-          <Svg source={scene.svg} alt={scene.alt} isInteractive />
-        </Shader>
-      );
-    }
-    if (scene.shader === 'cloud-sky') {
-      return (
-        <Shader
-          module="./themes/cloud-sky.ts"
-          values={leavingValues(following, 'light')}
-        >
-          <Svg source={scene.svg} alt={scene.alt} isInteractive />
-        </Shader>
-      );
+    // The engine reads each file's name here, so it can't come from the theme.
+    // Each shader draws the circle itself.
+    const still = <Svg source={picture} alt={scene.alt} isInteractive />;
+    // Kept in light or dark, a theme's circle is in the next one's same mode.
+    const values = leavingValues(following, theme.only);
+
+    switch (scene.shader) {
+      case 'dandelion-wind':
+        return (
+          <Shader module="./themes/dandelion-wind.ts" values={values}>
+            {still}
+          </Shader>
+        );
+      case 'cloud-sky':
+        return (
+          <Shader module="./themes/cloud-sky.ts" values={values}>
+            {still}
+          </Shader>
+        );
+      case 'honu-lagoon':
+        return (
+          <Shader module="./themes/living/honu-lagoon.ts" values={values}>
+            {still}
+          </Shader>
+        );
+      case 'koi-pond':
+        return (
+          <Shader module="./themes/living/koi-pond.ts" values={values}>
+            {still}
+          </Shader>
+        );
+      case 'jellyfish':
+        return (
+          <Shader module="./themes/living/jellyfish.ts" values={values}>
+            {still}
+          </Shader>
+        );
+      case 'paper-boats':
+        return (
+          <Shader module="./themes/living/paper-boats.ts" values={values}>
+            {still}
+          </Shader>
+        );
+      case 'fireflies':
+        return (
+          <Shader module="./themes/living/fireflies.ts" values={values}>
+            {still}
+          </Shader>
+        );
+      case 'moonlit':
+        return (
+          <Shader module="./themes/living/moonlit.ts" values={values}>
+            {still}
+          </Shader>
+        );
     }
     const source = async () => {
       if (following !== undefined) {
@@ -232,7 +272,7 @@ export const register: Register = (on) => {
         return leaving(scene.svg, following, age / 1000);
       }
 
-      return cover === undefined ? scene.svg : arriving(scene.svg, cover);
+      return picture;
     };
 
     return <Svg source={await source()} alt={scene.alt} isInteractive />;

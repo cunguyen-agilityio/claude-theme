@@ -118,7 +118,7 @@ test('every scene draws on desktop and mobile', async ($) => {
 
 test('the next theme spreads over the old one, then melts away from its own', async ($, on) => {
   const clock = mock.clock(on)
-  engine(on, { theme: 'moonlit' }, clock)
+  engine(on, { theme: 'claude-burst' }, clock)
   await $.session.start(START)
   const drawn = async (scene: string) => {
     const ui = await $.ui.mount({
@@ -133,15 +133,15 @@ test('the next theme spreads over the old one, then melts away from its own', as
 
     return ['wave', 'melt'].filter(name => svg.includes(`@keyframes ${name}`))
   }
-  expect(await drawn('moonlit')).toEqual([])
-  const change = $.command.run(typed('koi-pond'))
+  expect(await drawn('claude-burst')).toEqual([])
+  const change = $.command.run(typed('moonlit'))
   await clock.advance(100)
-  expect(await drawn('moonlit')).toEqual(['wave'])
+  expect(await drawn('claude-burst')).toEqual(['wave'])
   await clock.advance(2000)
   await change
-  expect(await drawn('koi-pond')).toEqual(['melt'])
+  expect(await drawn('moonlit')).toEqual(['melt'])
   await $.command.run(typed('off'))
-  expect(await drawn('koi-pond')).toEqual([])
+  expect(await drawn('moonlit')).toEqual([])
 })
 
 test('the robot runs over the bar of its own theme, from end to end', async ($, on) => {

@@ -6,13 +6,13 @@ A collection of themes for Claude, switched with one command. Themes show in the
 | --------------------- | ----------------------------------------------------------- |
 | `dandelion` (default) | A dandelion losing its seeds to the wind (light and dark)   |
 | `cloud-drift`         | Fluffy clouds shaped like animals in a blue sky (light)     |
-| `claude-burst`        | A burst of changing characters and a little robot (dark)    |
-| `honu-lagoon`         | A turtle, kelp and red flowers in a turquoise lagoon (dark) |
+| `honu-lagoon`         | Sea turtles and red flowers in a turquoise lagoon (dark)    |
 | `koi-pond`            | Koi swimming between lily pads (dark)                       |
 | `jellyfish`           | Glowing jellyfish in deep blue water (dark)                 |
-| `paper-boats`         | Folded paper boats on teal water (dark)                     |
-| `fireflies`           | Fireflies over dark grass (dark)                            |
-| `moonlit`             | A crescent moon over drifting night clouds (dark)           |
+| `paper-boats`         | Folded paper boats on a teal lake (dark)                    |
+| `fireflies`           | Fireflies over a meadow at night (dark)                     |
+| `moonlit`             | A crescent moon over a sea of night clouds (dark)           |
+| `claude-burst`        | A burst of changing characters and a little robot (dark)    |
 
 ## Switch themes
 
