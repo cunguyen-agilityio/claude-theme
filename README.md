@@ -2,6 +2,8 @@
 
 A collection of themes for Claude, switched with one command. Themes show in the desktop and mobile apps. The terminal and permission prompts keep the app's own colors.
 
+![Cats and dogs playing with a football above the message box](docs/pets.png)
+
 | Theme                 | Look                                                      |
 | --------------------- | --------------------------------------------------------- |
 | `dandelion` (default) | A dandelion losing its seeds to the wind (light and dark) |
@@ -15,9 +17,15 @@ A collection of themes for Claude, switched with one command. Themes show in the
 | `pets`                | Dogs and cats that play ball, and a lawn at night (dark)  |
 | `claude-burst`        | A burst of changing characters and a little robot (dark)  |
 
+![The backgrounds of all ten themes](docs/themes.jpg)
+
 ## Switch themes
 
-Click **Change theme** above the message box to open the list, then click a picture. Or use the command:
+Click **Change theme** above the message box to open the list, then click a picture.
+
+![The list of themes, open above the message box](docs/theme-list.png)
+
+Or use the command:
 
 ```
 /switch-theme              list the themes and show the current one
