@@ -56,15 +56,12 @@ const gust = (x: number, y: number) => {
 /** 1 on a stem, 0 where only grass grows. */
 const near = (x: number, stem: number) => 1 - smoothstep(12, 85, max(x - stem, stem - x))
 
-/** `leaves` is 1 once the next theme is on its way, in these colors. */
+/** `leaves` is 1 once the next theme is on its way, in this ground color. */
 const next = values({
   leaves: [0, 1],
   r: [0, 1],
   g: [0, 1],
   b: [0, 1],
-  edgeR: [0, 1],
-  edgeG: [0, 1],
-  edgeB: [0, 1],
 })
 const SPREAD = 0.65
 
@@ -118,16 +115,16 @@ const bent = picture(p => {
   const v = 0.5 - ((y - lift * rising() - 500) * s) / size.y
   const color = scene.sample(vec2(u, v))
 
-  // The next theme's circle: its accent at the edge, its ground color inside.
+  // The next theme's circle: a thin white edge, its ground color inside.
   const depth = inside(p.point.x, p.point.y)
-  const edge = min(size.x, size.y) * 0.13
+  const edge = min(size.x, size.y) * 0.03
   const covered = smoothstep(-edge * 0.6, 0, depth) * step(0.0001, spread.at(vec2(0, 0)).r)
   const deep = smoothstep(0, edge, depth)
 
   return vec4(
-    mix(color.r, mix(next.edgeR, next.r, deep), covered),
-    mix(color.g, mix(next.edgeG, next.g, deep), covered),
-    mix(color.b, mix(next.edgeB, next.b, deep), covered),
+    mix(color.r, mix(1, next.r, deep), covered),
+    mix(color.g, mix(1, next.g, deep), covered),
+    mix(color.b, mix(1, next.b, deep), covered),
     1,
   )
 })

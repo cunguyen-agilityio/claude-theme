@@ -596,15 +596,12 @@ const sky: Buffer = buffer({ scale: 0.42, float: 16 }, (p: Pixel) => {
   return vec4(red, green, blue, 1)
 })
 
-/** `leaves` is 1 once the next theme is on its way, in these colors. */
+/** `leaves` is 1 once the next theme is on its way, in this ground color. */
 const next = values({
   leaves: [0, 1],
   r: [0, 1],
   g: [0, 1],
   b: [0, 1],
-  edgeR: [0, 1],
-  edgeG: [0, 1],
-  edgeB: [0, 1],
 })
 const SPREAD = 0.65
 
@@ -698,9 +695,9 @@ const shown = picture(p => {
   // A speck of noise, or the smooth sky would show bands.
   const speck = (chance(p.point.x, p.point.y, 0) - 0.5) / 160
 
-  // The next theme's circle: its accent at the edge, its ground color inside.
+  // The next theme's circle: a thin white edge, its ground color inside.
   const depth = inside(p.point.x, p.point.y)
-  const edge = min(size.x, size.y) * 0.13
+  const edge = min(size.x, size.y) * 0.03
   const covered = smoothstep(-edge * 0.6, 0, depth) * step(0.0001, spread.at(vec2(0, 0)).r)
   const deep = smoothstep(0, edge, depth)
 
@@ -708,9 +705,9 @@ const shown = picture(p => {
   const seen = max(max(smoothstep(0, 1.2, time), still), covered)
 
   return vec4(
-    mix(red + speck, mix(next.edgeR, next.r, deep), covered) * seen,
-    mix(green + speck, mix(next.edgeG, next.g, deep), covered) * seen,
-    mix(blue + speck, mix(next.edgeB, next.b, deep), covered) * seen,
+    mix(red + speck, mix(1, next.r, deep), covered) * seen,
+    mix(green + speck, mix(1, next.g, deep), covered) * seen,
+    mix(blue + speck, mix(1, next.b, deep), covered) * seen,
     seen,
   )
 })

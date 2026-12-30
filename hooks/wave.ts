@@ -1,8 +1,7 @@
 import type { ThemeDefinition } from './themes/types';
-import { accentOf } from './thumb';
 
-// A change of theme: a circle in the next theme's ground color, with its accent
-// at the edge, spreads over the old background. Once it covers everything the
+// A change of theme: a circle in the next theme's ground color, with a thin
+// white edge, spreads over the old background. Once it covers everything the
 // theme changes, and the color melts away from the new background.
 //
 // Everything here rests unseen, so it never shows for someone who asked for
@@ -51,13 +50,12 @@ const over = (scene: string, drawing: string) =>
   scene.replace(/<\/svg>$/, `${drawing}</svg>`);
 
 /**
- * The circle's edge: a glow that fades both ways, inward to the ground color and
- * outward to nothing. The gradient paints the edge alone, since one across the
+ * The circle's edge: a thin white line that fades both ways. The gradient paints the edge alone, since one across the
  * whole circle takes more work to draw.
  */
-const softEdge = (accent: string): string => {
+const softEdge = (): string => {
   const { reach } = START;
-  const half = 270;
+  const half = 55;
   const outer = reach + half;
   const stops = Array.from({ length: 13 }, (_, i) => {
     // From -1 at the inside to 1 at the outside, strongest over the disc's rim.
@@ -65,7 +63,7 @@ const softEdge = (accent: string): string => {
     const offset = (reach + place * half) / outer;
     const opacity = Math.cos((place * Math.PI) / 2) ** 2;
 
-    return `<stop offset="${offset.toFixed(4)}" stop-color="${accent}" stop-opacity="${opacity.toFixed(3)}"/>`;
+    return `<stop offset="${offset.toFixed(4)}" stop-color="#fff" stop-opacity="${opacity.toFixed(3)}"/>`;
   }).join('');
 
   return (
@@ -81,7 +79,6 @@ export const leaving = (
   age: number,
 ): string => {
   const { x, y, reach } = START;
-  const accent = accentOf(next);
   // The new drawing starts over, so its parts are put back where they were.
   // They wait there: with only the circle moving, it runs smoothly.
   const same = scene.replace(
@@ -94,7 +91,7 @@ export const leaving = (
     same,
     `<style>${ground(next)}.cross,.sway,.glow,.turn,.twinkle{animation-play-state:paused}.wave{opacity:0;animation:wave ${SPREAD}ms cubic-bezier(.45,.2,.7,.85) 1 both}` +
       '@keyframes wave{from{opacity:1;transform:scale(.01)}to{opacity:1;transform:scale(1)}}</style>' +
-      `<g transform="translate(${x} ${y})"><g class="wave"><circle class="ground" r="${reach}"/>${softEdge(accent)}</g></g>`,
+      `<g transform="translate(${x} ${y})"><g class="wave"><circle class="ground" r="${reach}"/>${softEdge()}</g></g>`,
   );
 };
 
@@ -106,13 +103,6 @@ export const arriving = (scene: string, cover: ThemeDefinition): string =>
       '<rect class="ground melt" width="1920" height="1200"/>',
   );
 
-const channels = (hex: string) =>
-  [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255) as [
-    number,
-    number,
-    number,
-  ];
-
 /**
  * The same circle as numbers, for a scene whose shader draws it. A shader can't
  * ask for light or dark, so the mode the old theme is kept in decides.
@@ -121,8 +111,8 @@ export const leavingValues = (
   next: ThemeDefinition | undefined,
   mode: 'light' | 'dark' = 'dark',
 ) => {
-  const [r, g, b] = channels(next ? groundOf(next)[mode] : '#000000');
-  const [edgeR, edgeG, edgeB] = channels(next ? accentOf(next) : '#000000');
+  const color = next ? groundOf(next)[mode] : '#000000';
+  const channel = (at: number) => parseInt(color.slice(at, at + 2), 16) / 255;
 
-  return { leaves: next ? 1 : 0, r, g, b, edgeR, edgeG, edgeB };
+  return { leaves: next ? 1 : 0, r: channel(1), g: channel(3), b: channel(5) };
 };
