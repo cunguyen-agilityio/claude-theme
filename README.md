@@ -2,17 +2,17 @@
 
 A collection of themes for Claude, switched with one command. Themes show in the desktop and mobile apps. The terminal and permission prompts keep the app's own colors.
 
-| Theme                 | Look                                                        |
-| --------------------- | ----------------------------------------------------------- |
-| `dandelion` (default) | A dandelion losing its seeds to the wind (light and dark)   |
-| `cloud-drift`         | Fluffy clouds shaped like animals in a blue sky (light)     |
-| `honu-lagoon`         | Sea turtles and red flowers in a turquoise lagoon (dark)    |
-| `koi-pond`            | Koi swimming between lily pads (dark)                       |
-| `jellyfish`           | Glowing jellyfish in deep blue water (dark)                 |
-| `paper-boats`         | Folded paper boats on a teal lake (dark)                    |
-| `fireflies`           | Fireflies over a meadow at night (dark)                     |
-| `moonlit`             | A crescent moon over a sea of night clouds (dark)           |
-| `claude-burst`        | A burst of changing characters and a little robot (dark)    |
+| Theme                 | Look                                                      |
+| --------------------- | --------------------------------------------------------- |
+| `dandelion` (default) | A dandelion losing its seeds to the wind (light and dark) |
+| `cloud-drift`         | Fluffy clouds shaped like animals in a blue sky (light)   |
+| `honu-lagoon`         | Sea turtles and red flowers in a turquoise lagoon (dark)  |
+| `koi-pond`            | Koi swimming between lily pads (dark)                     |
+| `jellyfish`           | Glowing jellyfish in deep blue water (dark)               |
+| `paper-boats`         | Folded paper boats on a teal lake (dark)                  |
+| `fireflies`           | Fireflies over a meadow at night (dark)                   |
+| `moonlit`             | A crescent moon over a sea of night clouds (dark)         |
+| `claude-burst`        | A burst of changing characters and a little robot (dark)  |
 
 ## Switch themes
 
@@ -45,6 +45,24 @@ claude plugin install theme-for-claude --marketplace cunguyen-agilityio/claude-t
 In the desktop app: click + next to the prompt box, then Plugins, Add marketplace with `cunguyen-agilityio/claude-theme`, then Add plugin.
 
 While this repository is private, you need read access to it and a machine already signed in to GitHub (an SSH key, or `gh auth login` followed by `gh auth setup-git`).
+
+## Update
+
+New versions don't arrive by themselves unless you turn that on.
+
+**Automatically:** in a Claude Code terminal session, run `/plugin`, open the Marketplaces tab, choose `claude-theme`, and turn on auto-update. You only do this once.
+
+**By hand:** from a shell:
+
+```bash
+claude plugin update theme-for-claude@claude-theme
+```
+
+Then run `/reload-plugins` in an open terminal session, or start a new one.
+
+In the desktop app: run the same shell command in a terminal, then start a new session in the app.
+
+Your chosen theme is kept. If a new version no longer has it, you get the default theme.
 
 ## Add a theme
 
